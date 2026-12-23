@@ -1,36 +1,32 @@
-import { activeOnly, expenseImpact, findCategory, referenceAmount, roundCents } from './budget';
-import type { BudgetData, BudgetReference, Expense } from './types';
-
-/** Écritures qui ajustent un solde : ni une dépense ni un remboursement. */
-const isAdjustment = (expense: Expense) =>
-  /^\s*(raz|solde de départ)(?![\p{L}\d])/iu.test(expense.description);
-
-export interface AnnualAmounts {
-  total: number;
-  remaining: number;
-}
+import { balance, findCategory, findMonthlyBudget, referenceAmount, roundCents } from './budget';
+import type { BudgetData, BudgetReference } from './types';
 
 /**
- * Reste à dépenser sur l'année civile d'un budget mensuel ou annuel : douze fois son montant, moins
- * ses dépenses nettes des remboursements. Le solde reporté d'une année à l'autre n'y entre pas.
+ * Reste à dépenser jusqu'à la fin de l'année d'un budget mensuel ou annuel : le reste du mois
+ * affiché, plus le montant des mois suivants, moins les dépenses déjà saisies sur ces mois.
  */
-export function annualAmounts(
+export function annualRemaining(
   data: BudgetData,
   reference: BudgetReference,
   month: string,
-): AnnualAmounts | undefined {
+): number | undefined {
   const category = findCategory(data.budgetCategories, reference);
   const parent = data.budgetCategories.find((item) => item.id === category?.parentId);
   const type = category?.type ?? parent?.type;
   const amount = referenceAmount(data, reference);
   if ((type !== 'mensuel' && type !== 'annuel') || amount <= 0) return undefined;
 
-  const year = month.slice(0, 4);
-  const total = roundCents(amount * 12);
-  const impact = data.monthlyBudgets
-    .filter((budget) => budget.budgetReferenceId === reference.id && budget.month.startsWith(year))
-    .flatMap((budget) => activeOnly(budget.expenses))
-    .filter((expense) => !isAdjustment(expense))
-    .reduce((sum, expense) => sum + expenseImpact(expense), 0);
-  return { total, remaining: roundCents(total + impact) };
+  const [year, monthNumber] = month.split('-');
+  const current = findMonthlyBudget(data.monthlyBudgets, reference.id, month);
+  const laterImpact = data.monthlyBudgets
+    .filter(
+      (budget) =>
+        budget.budgetReferenceId === reference.id &&
+        budget.month > month &&
+        budget.month.startsWith(year),
+    )
+    .reduce((sum, budget) => sum + balance(0, budget.expenses), 0);
+  return roundCents(
+    (current?.currentAmount ?? amount) + amount * (12 - Number(monthNumber)) + laterImpact,
+  );
 }
