@@ -18,6 +18,15 @@ test('synchronise deux appareils sans rien perdre', async ({ page, server, brows
   await other.context().close();
 });
 
+test('ne retélécharge pas des données inchangées', async ({ page, server }) => {
+  await signin(page);
+  const { downloads } = server;
+  await page.waitForResponse((response) => response.url().includes('/user/data?since='));
+  await page.mouse.move(100, 100);
+  await page.waitForResponse((response) => response.url().includes('/user/data?since='));
+  expect(server.downloads).toBe(downloads);
+});
+
 test('garde la saisie hors ligne puis la renvoie', async ({ page, server }) => {
   await signin(page);
   await page.waitForTimeout(300);

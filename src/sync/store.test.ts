@@ -21,6 +21,9 @@ class FakeServer implements SyncApi {
   offline = false;
   loseNextResponse = false;
   saves = 0;
+  downloads = 0;
+  /** Faux pour une fonction Supabase qui ne connaît pas encore `since`. */
+  knowsSince = true;
 
   constructor(data: ServerData | null) {
     this.data = data && clone({ _version: 5, ...data });
@@ -28,8 +31,10 @@ class FakeServer implements SyncApi {
   private check() {
     if (this.offline) throw new ApiError('network', 'hors ligne');
   }
-  async getUserData() {
+  async getUserData(since = 0) {
     this.check();
+    if (this.knowsSince && since && (this.data?._version ?? 0) <= since) return null;
+    this.downloads += 1;
     return clone(this.data);
   }
   async saveUserData(data: ServerData) {
@@ -190,8 +195,21 @@ describe('deux appareils', () => {
     expect(store.state.currentMonth).toBe(month);
   });
 
+  it('ne télécharge les données que si elles ont changé', async () => {
+    const server = new FakeServer(initial());
+    const { store } = await openStore(server);
+    for (let i = 0; i < 5; i += 1) await store.poll();
+    expect(server.downloads).toBe(1);
+    server.data = { ...server.data, budgetReferences: [reference()], _version: 6 };
+    await store.poll();
+    await store.poll();
+    expect(server.downloads).toBe(2);
+    expect(store.state.budgetReferences).toHaveLength(1);
+  });
+
   it('ignore une réponse plus ancienne', async () => {
     const server = new FakeServer(initial());
+    server.knowsSince = false;
     const { store } = await openStore(server);
     add(store, 'a', 10);
     await store.flush();

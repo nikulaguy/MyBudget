@@ -11,7 +11,7 @@ const QUIET_PERIOD = 3000;
 const MAX_CONFLICTS = 5;
 
 export interface SyncApi {
-  getUserData(): Promise<ServerData | null>;
+  getUserData(since?: number): Promise<ServerData | null>;
   saveUserData(data: ServerData): Promise<{ version: number }>;
   forceImport(data: ServerData): Promise<{ version: number }>;
 }
@@ -170,7 +170,7 @@ export class BudgetStore {
     }
     const { generation } = this;
     try {
-      const data = await this.api.getUserData();
+      const data = await this.api.getUserData(this.version);
       this.lastRequestFailed = false;
       if (generation !== this.generation || this.closed || this.saving || !data) return false;
       if ((data._version ?? 0) <= this.version) return false;
