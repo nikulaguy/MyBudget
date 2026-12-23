@@ -20,7 +20,7 @@ import { focusPageTitle, type Page } from './navigation';
 
 function Loader({ className }: { className: string }) {
   return (
-    <div className={`flex items-center justify-center bg-background ${className}`}>
+    <div className={`flex items-center justify-center bg-page-background ${className}`}>
       <div className="text-center space-y-4" role="status">
         <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" aria-hidden="true" />
         <p className="text-muted-foreground">Chargement...</p>
@@ -61,7 +61,7 @@ function ConnectedApp() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-page-background flex flex-col">
       {!isFullPage && <Header currentPage={page} onNavigate={navigate} />}
       <main className="flex-1 pb-16 sm:pb-20">
         {!isLoaded && page !== 'guide' ? (

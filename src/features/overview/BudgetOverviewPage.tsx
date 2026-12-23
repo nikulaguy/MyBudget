@@ -68,7 +68,7 @@ export function BudgetOverviewPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-6">
+    <div className="min-h-screen bg-page-background pb-6">
       <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6 max-w-full">
         <div className="space-y-3 sm:space-y-4">
           <PageTitle>Vue d'ensemble</PageTitle>
