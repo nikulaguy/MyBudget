@@ -41,16 +41,18 @@ async function send(path: string, token: string, options: RequestOptions): Promi
 
 const sessionExpired = () => new ApiError('session', 'Session expirée');
 
-let refreshing: Promise<void> | null = null;
+let refreshing: { closings: number; done: Promise<void> } | null = null;
 
 async function renewSession(): Promise<void> {
   const userId = session.userId();
   if (!userId) throw sessionExpired();
+  const closings = session.closings();
   for (const refreshToken of session.refreshTokens()) {
     const { status, body } = await send('/auth/refresh', ANON_KEY, {
       method: 'POST',
       body: { refresh_token: refreshToken, userId },
     });
+    if (session.closings() !== closings) throw sessionExpired();
     const tokens = body.session as Tokens | undefined;
     if (status === 200 && tokens?.access_token && tokens.refresh_token) {
       session.save(tokens, userId);
@@ -63,10 +65,27 @@ async function renewSession(): Promise<void> {
 
 /** Un seul renouvellement à la fois : un jeton de rafraîchissement ne sert qu'une fois. */
 export function refreshSession(): Promise<void> {
-  refreshing ??= renewSession().finally(() => {
-    refreshing = null;
-  });
-  return refreshing;
+  if (refreshing?.closings !== session.closings()) {
+    const current = { closings: session.closings(), done: renewSession() };
+    refreshing = current;
+    const release = () => {
+      if (refreshing === current) refreshing = null;
+    };
+    current.done.then(release, release);
+  }
+  return refreshing!.done;
+}
+
+/** Ferme la session locale tout de suite, puis prévient le serveur. */
+export async function closeSession(): Promise<void> {
+  const token = session.accessToken();
+  session.clear();
+  if (!token) return;
+  try {
+    await send('/auth/signout', token, { method: 'POST' });
+  } catch {
+    // La session locale est déjà fermée, même si le serveur ne répond pas.
+  }
 }
 
 async function freshToken(): Promise<string> {
