@@ -71,6 +71,7 @@ export function DeleteAccountDialog({ open, onClose }: { open: boolean; onClose:
           <Button
             type="button"
             variant="destructive"
+            size="touch"
             disabled={text !== CONFIRMATION || isDeleting}
             onClick={() => void deleteAccount()}
           >

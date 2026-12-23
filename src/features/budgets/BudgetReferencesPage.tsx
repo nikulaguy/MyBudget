@@ -16,7 +16,13 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { activeOnly, formatAmount, referenceAmount, roundCents } from '@/domain/budget';
@@ -137,12 +143,14 @@ function EditBudgetForm({ budget, onClose }: { budget: BudgetReference; onClose:
         budgetId={budget.id}
         texts={EDIT_TEXTS}
       />
-      <div className="flex justify-end space-x-2 pt-4">
-        <Button type="button" variant="outline" onClick={onClose}>
+      <DialogFooter className="pt-4">
+        <Button type="button" variant="outline" size="touch" onClick={onClose}>
           Annuler
         </Button>
-        <Button type="submit">Enregistrer</Button>
-      </div>
+        <Button type="submit" size="touch">
+          Enregistrer
+        </Button>
+      </DialogFooter>
     </form>
   );
 }
@@ -183,12 +191,14 @@ function EditCategoryForm({
         />
       </div>
       <CarryoverSwitch checked={allowCarryover} onChange={setAllowCarryover} />
-      <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-4">
-        <Button type="button" variant="outline" onClick={onClose}>
+      <DialogFooter className="pt-4">
+        <Button type="button" variant="outline" size="touch" onClick={onClose}>
           Annuler
         </Button>
-        <Button type="submit">Enregistrer</Button>
-      </div>
+        <Button type="submit" size="touch">
+          Enregistrer
+        </Button>
+      </DialogFooter>
     </form>
   );
 }
@@ -335,7 +345,7 @@ export function BudgetReferencesPage() {
     <div className="container mx-auto px-4 py-6 space-y-6">
       <div className="flex items-center justify-between">
         <div className="space-y-1">
-          <PageTitle className="text-3xl font-bold">Budgets de référence</PageTitle>
+          <PageTitle>Budgets de référence</PageTitle>
           <p className="text-muted-foreground">Gérez vos budgets de référence par catégorie</p>
         </div>
         <div className="text-right space-y-1">

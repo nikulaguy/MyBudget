@@ -39,7 +39,7 @@ export function PendingDebtsPage() {
   return (
     <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <PageTitle className="text-2xl sm:text-3xl">Dettes en attente</PageTitle>
+        <PageTitle>Dettes en attente</PageTitle>
         <p className="text-muted-foreground">Suivez les remboursements de vos dépenses groupées</p>
       </div>
 

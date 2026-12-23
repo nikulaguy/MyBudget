@@ -6,6 +6,7 @@ import {
   AlertDialog,
   AlertDialogContent,
   AlertDialogDescription,
+  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
@@ -73,14 +74,14 @@ function ChangePasswordForm({ onClose }: { onClose: () => void }) {
           {error}
         </p>
       )}
-      <div className="flex justify-end space-x-2 pt-4">
-        <Button type="button" variant="outline" onClick={onClose}>
+      <AlertDialogFooter className="pt-4">
+        <Button type="button" variant="outline" size="touch" onClick={onClose}>
           Annuler
         </Button>
-        <Button type="submit" disabled={isLoading}>
+        <Button type="submit" size="touch" disabled={isLoading}>
           Changer le mot de passe
         </Button>
-      </div>
+      </AlertDialogFooter>
     </form>
   );
 }

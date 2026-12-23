@@ -1,4 +1,5 @@
 import { useEffect, type ComponentProps } from 'react';
+import { cn } from '@/components/ui/utils';
 
 export type Page = 'home' | 'expenses' | 'debts' | 'overview' | 'references' | 'settings' | 'guide';
 
@@ -33,6 +34,15 @@ export function usePageEntry(title: string) {
   }, [title]);
 }
 
-export function PageTitle(props: ComponentProps<'h1'>) {
-  return <h1 tabIndex={-1} data-page-title="" style={{ outline: 'none' }} {...props} />;
+/** Titre d'écran : 24 px sur mobile, 30 px au-delà, graisse medium. */
+export function PageTitle({ className, ...props }: ComponentProps<'h1'>) {
+  return (
+    <h1
+      tabIndex={-1}
+      data-page-title=""
+      style={{ outline: 'none' }}
+      className={cn('text-2xl sm:text-3xl font-medium', className)}
+      {...props}
+    />
+  );
 }

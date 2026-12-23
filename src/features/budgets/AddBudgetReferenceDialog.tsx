@@ -66,10 +66,12 @@ export function AddBudgetReferenceDialog({
         <form onSubmit={handleSubmit} className="space-y-4 min-w-0">
           <BudgetReferenceFields form={form} onChange={setForm} texts={TEXTS} />
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={close}>
+            <Button type="button" variant="outline" size="touch" onClick={close}>
               Annuler
             </Button>
-            <Button type="submit">Ajouter le budget</Button>
+            <Button type="submit" size="touch">
+              Ajouter le budget
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

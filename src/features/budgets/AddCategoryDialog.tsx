@@ -132,10 +132,12 @@ export function AddCategoryDialog({
           />
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={close}>
+            <Button type="button" variant="outline" size="touch" onClick={close}>
               Annuler
             </Button>
-            <Button type="submit">Créer la catégorie</Button>
+            <Button type="submit" size="touch">
+              Créer la catégorie
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

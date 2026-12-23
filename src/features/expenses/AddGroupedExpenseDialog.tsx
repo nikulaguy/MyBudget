@@ -112,16 +112,11 @@ export function AddGroupedExpenseDialog({
                 onChange={(value) => update({ description: value })}
               />
               <DateField value={day} onChange={(value) => update({ day: value })} />
-              <DialogFooter className="flex flex-col sm:flex-row gap-2 pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={close}
-                  className="w-full sm:w-auto"
-                >
+              <DialogFooter className="pt-2">
+                <Button type="button" variant="outline" onClick={close} size="touch">
                   Annuler
                 </Button>
-                <Button type="submit" disabled={!budgetId} className="w-full sm:w-auto">
+                <Button type="submit" disabled={!budgetId} size="touch">
                   Suivant <span aria-hidden="true">→</span>
                 </Button>
               </DialogFooter>
@@ -133,17 +128,17 @@ export function AddGroupedExpenseDialog({
                 reimbursements={reimbursements}
                 onChange={(items) => update({ reimbursements: items })}
               />
-              <DialogFooter className="flex flex-col sm:flex-row gap-2 pt-2">
+              <DialogFooter className="pt-2">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => update({ step: 'expense' })}
-                  className="w-full sm:w-auto"
+                  size="touch"
                 >
                   <ArrowLeft className="mr-2 h-4 w-4" />
                   Retour
                 </Button>
-                <Button type="button" onClick={create} className="w-full sm:w-auto">
+                <Button type="button" onClick={create} size="touch">
                   <Check className="mr-2 h-4 w-4" />
                   Créer la dépense
                 </Button>

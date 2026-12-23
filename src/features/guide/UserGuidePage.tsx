@@ -26,7 +26,7 @@ export function UserGuidePage({ onBack }: { onBack: () => void }) {
             </Button>
             <div className="flex items-center space-x-2">
               <BookOpen className="h-6 w-6 text-primary" />
-              <PageTitle className="text-2xl font-semibold">Notice d'utilisation</PageTitle>
+              <PageTitle>Notice d'utilisation</PageTitle>
             </div>
           </div>
         </div>

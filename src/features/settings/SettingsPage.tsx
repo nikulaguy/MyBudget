@@ -118,7 +118,7 @@ export function SettingsPage() {
   return (
     <div className="container mx-auto px-4 py-6 space-y-8">
       <div className="space-y-1">
-        <PageTitle className="text-3xl font-bold">Paramètres</PageTitle>
+        <PageTitle>Paramètres</PageTitle>
         <p className="text-muted-foreground">
           Gérez votre profil, votre ménage partagé et vos sauvegardes
         </p>

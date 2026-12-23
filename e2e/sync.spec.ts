@@ -55,8 +55,10 @@ test('reste connecté après un rechargement, puis se déconnecte', async ({ pag
   await expect(page.getByRole('heading', { name: 'Bonjour Camille' })).toBeVisible();
   await page.getByRole('button', { name: 'Déconnexion' }).click();
   await expect(page.getByRole('button', { name: 'Se connecter' })).toBeVisible();
-  const stored = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
-  expect(stored).not.toContain('refresh');
+  // La session est effacée une fois la réponse du serveur reçue, après l'affichage de la connexion.
+  await expect
+    .poll(() => page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })))
+    .not.toContain('refresh');
   expect(server.data.get('h1')!.budgetReferences).toHaveLength(6);
 });
 
