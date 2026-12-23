@@ -36,7 +36,7 @@ L'adresse du projet Supabase et sa clé publique `anon` sont dans `.env.producti
 | ---------------- | -------------------------------------------------------- |
 | `src/domain`     | Règles de calcul et fusion des données, sans interface   |
 | `src/api`        | Appels au serveur et session                             |
-| `src/sync`       | Sauvegarde, synchronisation et sauvegardes locales       |
+| `src/sync`       | Enregistrement et synchronisation                        |
 | `src/features`   | Écrans                                                   |
 | `src/components` | Composants d'interface partagés                          |
 | `e2e`            | Parcours complets et accessibilité sur un serveur simulé |

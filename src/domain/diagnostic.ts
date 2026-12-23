@@ -1,5 +1,4 @@
 import {
-  activeOnly,
   balance,
   carryoverInto,
   correctInitialAmount,
@@ -7,18 +6,10 @@ import {
   isActive,
   storedInitialAmount,
 } from './budget';
-import { dayOf, monthOf } from './dates';
-import type { BudgetCategory, BudgetData, Expense } from './types';
+import type { BudgetCategory, BudgetData } from './types';
 
 export type Issue =
   | { type: 'orphan'; budgetId: string }
-  | {
-      type: 'misplaced-expense';
-      expense: Expense;
-      day: string;
-      budgetMonth: string;
-      budgetName: string;
-    }
   | {
       type: 'initial-amount';
       budgetName: string;
@@ -39,17 +30,6 @@ export function diagnoseMonth(data: BudgetData, month: string): Issue[] {
     if (!reference) {
       issues.push({ type: 'orphan', budgetId: budget.id });
       continue;
-    }
-    for (const expense of activeOnly(budget.expenses)) {
-      if (expense.budgetMonth && monthOf(expense.date) !== expense.budgetMonth) {
-        issues.push({
-          type: 'misplaced-expense',
-          expense,
-          day: dayOf(expense.date),
-          budgetMonth: expense.budgetMonth,
-          budgetName: reference.name,
-        });
-      }
     }
     const initialAmount = storedInitialAmount(budget);
     // Un budget supprimé garde le montant de son dernier mois.

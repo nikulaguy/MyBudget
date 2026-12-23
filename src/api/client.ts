@@ -104,7 +104,10 @@ async function freshToken(): Promise<string> {
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const authenticated = options.authenticated ?? true;
   let result = await send(path, authenticated ? await freshToken() : ANON_KEY, options);
-  if (authenticated && result.status === 401) {
+  // Un 401 avec un autre message est un refus métier, comme un mot de passe actuel incorrect.
+  const { error } = result.body;
+  const isRefused = typeof error === 'string' && error !== 'Unauthorized';
+  if (authenticated && result.status === 401 && !isRefused) {
     await refreshSession();
     result = await send(path, session.accessToken()!, options);
     if (result.status === 401) throw sessionExpired();

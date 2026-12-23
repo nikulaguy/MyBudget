@@ -140,7 +140,7 @@ export function UserGuidePage({ onBack }: { onBack: () => void }) {
                   <li>• Modifiez vos informations personnelles</li>
                   <li>• Changez votre mot de passe</li>
                   <li>• Gérez les invitations au ménage partagé</li>
-                  <li>• Créez et restaurez des sauvegardes versionnées</li>
+                  <li>• Restaurez une sauvegarde automatique, exportez ou importez vos données</li>
                 </ul>
               </div>
             </div>
@@ -195,12 +195,12 @@ export function UserGuidePage({ onBack }: { onBack: () => void }) {
               <div>
                 <div className="flex items-center space-x-2 mb-1">
                   <BookOpen className="h-4 w-4 text-indigo-600" />
-                  <h3 className="font-medium text-sm">Sauvegardes versionnées</h3>
+                  <h3 className="font-medium text-sm">Sauvegardes automatiques</h3>
                 </div>
                 <p className="text-sm text-muted-foreground ml-6">
-                  Créez des sauvegardes complètes de vos données à tout moment. Chaque sauvegarde
-                  est datée et peut être restaurée en un clic. Idéal avant une opération importante
-                  ou pour archiver vos données.
+                  MyBudget sauvegarde vos données pendant que vous l'utilisez. Dans les Paramètres,
+                  restaurez une sauvegarde récente, ou exportez un fichier à garder sur votre
+                  appareil. En ménage partagé, une restauration s'applique à tous les membres.
                 </p>
               </div>
             </div>
@@ -247,9 +247,8 @@ export function UserGuidePage({ onBack }: { onBack: () => void }) {
           </section>
           <section className="border-t pt-4 bg-primary/5 p-4 rounded-lg mb-8">
             <p className="text-sm text-center text-muted-foreground">
-              Pour toute question ou problème, utilisez les <strong>outils de diagnostic</strong>{' '}
-              dans les paramètres ou consultez votre administrateur si vous êtes dans un ménage
-              partagé.
+              Une erreur de saisie importante ? Restaurez une <strong>sauvegarde</strong> dans les
+              Paramètres, section Données.
             </p>
           </section>
         </div>

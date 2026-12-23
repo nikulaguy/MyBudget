@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 import * as api from '@/api';
 import type { Action } from '@/domain/reducer';
 import type { AppState, User } from '@/domain/types';
-import { startAutoBackup } from '@/sync/autoBackup';
+import { removeLocalBackups } from '@/sync/localBackups';
 import { startPolling } from '@/sync/polling';
 import { BudgetStore, type SyncEvent } from '@/sync/store';
 
@@ -56,17 +56,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const { state, isSessionExpired } = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const isConnected = !!state.user;
 
+  useEffect(removeLocalBackups, []);
+
   useEffect(() => {
     if (!isConnected) return;
     const stopPolling = startPolling(store);
-    const stopBackup = startAutoBackup(() => (store.state.isLoaded ? store.backupData() : null));
     const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
       if (store.isDirty) event.preventDefault();
     };
     window.addEventListener('beforeunload', warnBeforeLeaving);
     return () => {
       stopPolling();
-      stopBackup();
       window.removeEventListener('beforeunload', warnBeforeLeaving);
     };
   }, [store, isConnected]);

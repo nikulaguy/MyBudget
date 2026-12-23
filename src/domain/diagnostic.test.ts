@@ -20,9 +20,6 @@ it('trouve les écarts, et la réparation les supprime', () => {
     ],
   });
   const types = (data: typeof state) => diagnoseMonth(data, '2026-02').map((issue) => issue.type);
-  expect(types(state)).toEqual(['misplaced-expense', 'initial-amount', 'balance', 'orphan']);
-  // Une dépense datée d'un autre mois est normale : elle reste signalée.
-  expect(types(reducer(state, { type: 'REPAIR_MONTH', payload: '2026-02' }))).toEqual([
-    'misplaced-expense',
-  ]);
+  expect(types(state)).toEqual(['initial-amount', 'balance', 'orphan']);
+  expect(types(reducer(state, { type: 'REPAIR_MONTH', payload: '2026-02' }))).toEqual([]);
 });

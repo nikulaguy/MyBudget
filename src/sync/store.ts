@@ -63,8 +63,6 @@ export class BudgetStore {
   private saveTimer: ReturnType<typeof setTimeout> | undefined;
   private saving: Promise<boolean> | null = null;
   private saveFailed = false;
-  /** Données restaurées sans accord pour les envoyer. Levé à la modification suivante. */
-  private onHold = false;
   private closed = false;
   /** Vrai si le dernier échange avec le serveur a échoué. */
   lastRequestFailed = false;
@@ -118,7 +116,6 @@ export class BudgetStore {
     }
     this.update(next);
     if (changed) {
-      this.onHold = false;
       this.lastLocalChange = Date.now();
       this.scheduleSave();
     }
@@ -133,7 +130,6 @@ export class BudgetStore {
     this.version = 0;
     this.serverFields = {};
     this.saveFailed = false;
-    this.onHold = false;
     this.update({ ...this.state, ...EMPTY, user, isLoaded: false }, false);
     await this.load();
   }
@@ -190,7 +186,7 @@ export class BudgetStore {
 
   /** Passage périodique : renvoie ce qui est en attente, sinon relève le serveur. */
   async poll(): Promise<void> {
-    if (this.closed || this.onHold || this.snapshot.isSessionExpired || this.saving) return;
+    if (this.closed || this.snapshot.isSessionExpired || this.saving) return;
     if (Date.now() - this.lastLocalChange < QUIET_PERIOD) return;
     if (this.isDirty) {
       await this.flush();
@@ -200,7 +196,6 @@ export class BudgetStore {
   }
 
   private scheduleSave() {
-    if (this.onHold) return;
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => void this.flush(), SAVE_DELAY);
   }
@@ -209,7 +204,7 @@ export class BudgetStore {
   flush = async (): Promise<boolean> => {
     clearTimeout(this.saveTimer);
     while (this.saving) await this.saving;
-    if (!this.isDirty || this.onHold) return true;
+    if (!this.isDirty) return true;
     if (this.closed || this.snapshot.isSessionExpired) return false;
     this.saving = this.save();
     try {
@@ -229,7 +224,7 @@ export class BudgetStore {
     };
   }
 
-  private async save(replace = false): Promise<boolean> {
+  private async save(): Promise<boolean> {
     const { generation } = this;
     let merged = false;
     for (let attempt = 0; attempt < MAX_CONFLICTS; attempt += 1) {
@@ -248,10 +243,6 @@ export class BudgetStore {
         if (generation !== this.generation) return false;
         if (error instanceof ApiError && error.kind === 'conflict') {
           const server = error.body?.serverData as ServerData | undefined;
-          if (server && replace) {
-            this.version = server._version ?? 0;
-            continue;
-          }
           if (server) {
             this.receive(server);
             merged = true;
@@ -289,36 +280,36 @@ export class BudgetStore {
     return true;
   }
 
-  /** Remplace les données affichées, sans les envoyer. */
-  replaceLocally(data: ServerData) {
-    this.onHold = true;
-    clearTimeout(this.saveTimer);
-    this.update({ ...this.state, ...readData(data) });
-  }
-
-  /** Remplace les données du serveur par celles qui sont affichées. */
-  async saveReplacement(force = false): Promise<boolean> {
-    while (this.saving) await this.saving;
-    if (!force) {
-      this.onHold = false;
-      this.saving = this.save(true);
-      try {
-        return await this.saving;
-      } finally {
-        this.saving = null;
-      }
+  /**
+   * Remplace les données du serveur, puis celles de l'écran. Le serveur garde une copie des
+   * données remplacées. Rien ne change à l'écran si l'envoi échoue.
+   */
+  async replaceData(data: ServerData): Promise<void> {
+    if (!(await this.flush())) {
+      throw new ApiError(
+        'network',
+        'Impossible de sauvegarder. Vérifiez votre connexion internet.',
+      );
     }
-    const sent = pickData(this.state);
-    const { version } = await this.api.forceImport(this.payload(sent));
-    this.base = sent;
-    this.version = version;
-    this.onHold = false;
-    return true;
-  }
-
-  /** Données complètes pour une sauvegarde locale ou un export. */
-  backupData(): ServerData {
-    return this.payload(pickData(this.state));
+    const { generation } = this;
+    const next = readData(data);
+    const request = this.api.forceImport(this.payload(next));
+    this.saving = request.then(
+      () => true,
+      () => false,
+    );
+    try {
+      const { version } = await request;
+      if (generation !== this.generation) return;
+      this.base = next;
+      this.version = version;
+      this.update({ ...this.state, ...next });
+    } catch (error) {
+      if (generation === this.generation) this.expireIfNeeded(error);
+      throw error;
+    } finally {
+      this.saving = null;
+    }
   }
 
   /** Change de jeu de données sur le serveur, sans qu'un envoi ou une relève ne s'intercale. */

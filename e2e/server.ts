@@ -40,6 +40,8 @@ export class FakeServer {
   ];
   data = new Map<string, Blob>();
   invitations: Json[] = [];
+  backups: { key: string; timestamp: number; data: Blob }[] = [];
+  failingCalls = new Set<string>();
   isOffline = false;
   unknownCalls: string[] = [];
   private refreshTokens = new Map<string, string>();
@@ -52,6 +54,11 @@ export class FakeServer {
 
   keyOf(user: User) {
     return user.householdId ?? user.id;
+  }
+
+  addBackup(data: Blob, timestamp: number) {
+    const copy = JSON.parse(JSON.stringify(data)) as Blob;
+    this.backups.unshift({ key: `household:h1:backup:${timestamp}`, timestamp, data: copy });
   }
 
   revokeSessions() {
@@ -115,6 +122,7 @@ export class FakeServer {
     if (call === 'GET /auth/session') return ok({ user: user ?? null });
     if (!user) return fail(401, 'Unauthorized');
     const key = this.keyOf(user);
+    if (this.failingCalls.has(call)) return fail(500, '');
 
     switch (call) {
       case 'GET /user/data':
@@ -132,6 +140,24 @@ export class FakeServer {
         this.data.set(key, { ...(body as Blob), _version: version + 1 });
         return ok({ success: true, version: version + 1 });
       }
+      case 'POST /user/data/force-import': {
+        const current = this.data.get(key);
+        if (current) this.addBackup(current, Date.now());
+        const version = (current?._version ?? 0) + 1;
+        this.data.set(key, { ...(body as Blob), _version: version });
+        return ok({ success: true, version });
+      }
+      case 'GET /user/data/backups':
+        return ok({ backups: this.backups.map(({ key, timestamp }) => ({ key, timestamp })) });
+      case 'PUT /auth/change-password':
+        if (body.currentPassword !== PASSWORD) {
+          return fail(401, 'Le mot de passe actuel est incorrect');
+        }
+        return ok({ success: true });
+      case 'DELETE /account/delete':
+        if (body.password !== PASSWORD) return fail(400, 'Le mot de passe est incorrect');
+        this.users = this.users.filter((item) => item !== user);
+        return ok({ success: true });
       case 'POST /auth/signout':
         this.accessTokens.delete(bearer);
         return ok({ success: true });
@@ -163,6 +189,10 @@ export class FakeServer {
         user.lastName = body.lastName as string;
         return ok({ user });
     }
+    const backup = this.backups.find(
+      ({ timestamp }) => call === `GET /user/data/backups/${timestamp}`,
+    );
+    if (backup) return ok({ backup });
     const invitation = /^(POST|DELETE) \/invitations\/(\w+)(\/accept|\/decline)?$/.exec(call);
     if (invitation) {
       const [, , id, action] = invitation;

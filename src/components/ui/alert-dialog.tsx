@@ -40,6 +40,8 @@ function AlertDialogContent({
   className,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
+  // Sans déclencheur, Radix perd le focus à la fermeture : il revient ici à l'élément d'origine.
+  const opener = React.useRef<Element | null>(null);
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
@@ -49,6 +51,14 @@ function AlertDialogContent({
           'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed inset-x-0 inset-y-0 mx-auto my-auto h-fit max-h-[90dvh] overflow-y-auto z-50 grid w-full max-w-[calc(100%-2rem)] gap-4 rounded-lg border p-6 shadow-lg duration-200 sm:max-w-lg',
           className,
         )}
+        onOpenAutoFocus={() => {
+          opener.current = document.activeElement;
+        }}
+        onCloseAutoFocus={(event) => {
+          if (!(opener.current instanceof HTMLElement) || !opener.current.isConnected) return;
+          event.preventDefault();
+          opener.current.focus();
+        }}
         {...props}
       />
     </AlertDialogPortal>
