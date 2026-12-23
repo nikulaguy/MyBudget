@@ -1,0 +1,11 @@
+{
+  "name": "MyBudget",
+  "short_name": "MyBudget",
+  "description": "Application de gestion de budget avec accessibilité complète",
+  "lang": "fr",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#EBF4FF",
+  "theme_color": "#EBF4FF",
+  "icons": [{ "src": "./app-icon.png", "sizes": "any", "type": "image/png" }]
+}
