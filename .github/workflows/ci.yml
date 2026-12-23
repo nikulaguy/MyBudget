@@ -23,19 +23,10 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e -- --trace off
 
-  publier:
+  construire:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     needs: verifier
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: pages
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -44,9 +35,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+
+  # Tâche séparée : relancer une publication échouée réutilise le même artefact.
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
