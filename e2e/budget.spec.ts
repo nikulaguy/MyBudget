@@ -1,0 +1,135 @@
+import { addExpense, budgetCard, expect, goTo, signin, test } from './helpers';
+
+test('ajoute, modifie, déplace et supprime une dépense', async ({ page, server }) => {
+  await signin(page);
+  await addExpense(page, 'Santé', '12.30', 'Pharmacie');
+  await expect(budgetCard(page, 'Santé')).toContainText('47.70€');
+
+  await page.getByRole('button', { name: 'Voir les dépenses de Santé' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Santé' })).toBeFocused();
+  await page.getByRole('button', { name: 'Modifier la dépense Pharmacie' }).click();
+  await page.getByLabel('Montant (€) *').fill('20');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByText('20.00€')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Modifier la dépense Pharmacie' }).click();
+  await page.getByLabel('Budget *').click();
+  await page.getByRole('option', { name: /^Vacances/ }).click();
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByText('Aucune dépense enregistrée pour ce budget')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Retour' }).click();
+  await expect(page.getByRole('button', { name: 'Voir les dépenses de Santé' })).toBeFocused();
+  await expect(budgetCard(page, 'Vacances')).toContainText('90.00€');
+
+  await goTo(page, 'Dépenses');
+  await page.getByRole('button', { name: 'Supprimer la dépense Pharmacie' }).click();
+  await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
+  await expect(page.getByText('Pharmacie')).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  await expect.poll(() => server.data.get('h1')!.monthlyBudgets![3].currentAmount).toBe(110);
+});
+
+test('prévient avant un doublon', async ({ page }) => {
+  await signin(page);
+  await page.getByRole('button', { name: 'Ajouter une dépense à Santé' }).click();
+  await page.getByLabel('Montant (€) *').fill('90');
+  await page.getByLabel('Description *').fill('Lunettes');
+  await page.getByRole('button', { name: 'Ajouter la dépense' }).click();
+  const warning = page.getByRole('dialog', { name: 'Dépense similaire détectée' });
+  await expect(warning).toContainText('Hôtel');
+  await warning.getByRole('button', { name: 'Annuler' }).click();
+  await expect(page.getByLabel('Description *')).toHaveValue('Lunettes');
+  await page.getByRole('button', { name: 'Ajouter la dépense' }).click();
+  await page.getByRole('button', { name: "Confirmer l'ajout" }).click();
+  await expect(budgetCard(page, 'Santé')).toContainText('-30.00€');
+});
+
+test('crée une dépense groupée puis encaisse un remboursement', async ({ page }) => {
+  await signin(page);
+  await page.getByRole('button', { name: "Menu d'actions rapides" }).click();
+  await page.getByRole('menuitem', { name: 'Ajouter une dépense groupée' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByLabel('Budget *')).toContainText('Spectacles');
+  await dialog.getByLabel('Montant total (€) *').fill('30');
+  await dialog.getByLabel('Description *').fill('Théâtre');
+  await dialog.getByRole('button', { name: 'Suivant' }).click();
+  await dialog.getByLabel('Nom du participant').fill('Inès');
+  await dialog.getByRole('button', { name: 'Ajouter ce participant' }).click();
+  await dialog.getByRole('button', { name: 'Répartir également' }).click();
+  await expect(dialog.getByLabel('Montant:')).toHaveValue('15');
+  await expect(dialog.getByText('Montants déséquilibrés')).toBeHidden();
+  await dialog.getByLabel('Montant:').fill('31');
+  await expect(dialog.getByText('Il y a 1.00€ de trop.')).toBeVisible();
+  await dialog.getByLabel('Montant:').fill('15');
+  await dialog.getByRole('button', { name: 'Créer la dépense' }).click();
+  await expect(budgetCard(page, 'Spectacles')).toContainText('-10.00€');
+
+  await goTo(page, 'Dettes');
+  await page.getByRole('checkbox', { name: 'Inès' }).click();
+  await expect(page.getByText('Inès')).toBeHidden();
+  await goTo(page, 'Accueil');
+  await expect(budgetCard(page, 'Spectacles')).toContainText('5.00€');
+});
+
+test('reporte le solde sur le mois suivant selon la catégorie', async ({ page }) => {
+  await signin(page);
+  await page.getByRole('button', { name: 'Mois suivant' }).click();
+  await expect(budgetCard(page, 'Alimentation')).toContainText('779.50€');
+  await expect(budgetCard(page, 'Transport')).toContainText('80.00€');
+  await expect(budgetCard(page, 'Vacances')).toContainText('200.00€');
+  await page.getByRole('button', { name: 'Mois précédent' }).click();
+  await addExpense(page, 'Alimentation', '79.50', 'Courses');
+  await page.getByRole('button', { name: 'Mois suivant' }).click();
+  await expect(budgetCard(page, 'Alimentation')).toContainText('700.00€');
+});
+
+test('gère les catégories et les budgets', async ({ page, server }) => {
+  await signin(page);
+  await page.getByRole('button', { name: "Menu d'actions rapides" }).click();
+  await page.getByRole('menuitem', { name: 'Ajouter une catégorie' }).click();
+  await page.getByLabel('Nom de la catégorie *').fill('Maison');
+  await page.getByRole('button', { name: 'Créer la catégorie' }).click();
+  await goTo(page, 'Budgets');
+  await expect(page.getByRole('heading', { name: /^Maison/ })).toBeVisible();
+
+  await page.getByRole('button', { name: "Menu d'actions rapides" }).click();
+  await page.getByRole('menuitem', { name: 'Ajouter un budget de référence' }).click();
+  await page.getByLabel('Nom du budget *').fill('Provision');
+  await page.getByLabel('Catégorie *').click();
+  await page.getByRole('option', { name: 'Maison' }).click();
+  await page.getByLabel('Lié à une poche de budget').click();
+  await page.getByRole('option', { name: 'Frais Fixes' }).click();
+  await expect(page.getByLabel(/^Montant de référence/)).toHaveValue('500.00');
+  await page.getByRole('button', { name: 'Ajouter le budget' }).click();
+  await expect(page.getByText('Lié à "Frais Fixes"')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Supprimer la catégorie Frais Mensuels' }).click();
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog).toContainText('2 budgets seront également supprimés');
+  await expect(dialog).toContainText('1 sous-catégorie sera également supprimée');
+  await dialog.getByRole('button', { name: 'Supprimer' }).click();
+  await expect(page.getByRole('heading', { name: 'Spectacles' })).toBeHidden();
+  await expect
+    .poll(() => server.data.get('h1')!.budgetReferences!.filter((item) => item.deletedAt).length)
+    .toBe(2);
+});
+
+test('affiche les catégories sans type dans la vue d’ensemble', async ({ page }) => {
+  await signin(page);
+  await goTo(page, "Vue d'ensemble");
+  await expect(page.getByRole('heading', { level: 2, name: 'Projets' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Travaux' })).toBeVisible();
+});
+
+test('recherche une dépense et la modifie', async ({ page }) => {
+  await signin(page);
+  await page.getByRole('button', { name: 'Rechercher une dépense' }).click();
+  await expect(page.getByRole('textbox', { name: /^Rechercher/ })).toBeFocused();
+  await page.keyboard.type('25,5');
+  await expect(page.getByText('1 résultat trouvé')).toBeVisible();
+  await page.getByRole('button', { name: 'Modifier la dépense Marché' }).click();
+  await expect(page.getByRole('dialog', { name: 'Modifier la dépense' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+});

@@ -1,0 +1,469 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --font-size: 16px;
+  --background: #ffffff;
+  --foreground: oklch(0.145 0 0);
+  --card: #ffffff;
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: #030213;
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.95 0.0058 264.53);
+  --secondary-foreground: #030213;
+  --muted: #ececf0;
+  --muted-foreground: #666677;
+  --accent: #e9ebef;
+  --accent-foreground: #030213;
+  --destructive: #d4183d;
+  --destructive-foreground: #ffffff;
+  --border: rgba(0, 0, 0, 0.1);
+  --input: #858594;
+  --input-background: #f3f3f5;
+  --switch-background: #858594;
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+  --ring: #030213;
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: #030213;
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.145 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.396 0.141 25.723);
+  --destructive-foreground: oklch(0.637 0.237 25.331);
+  --border: oklch(0.269 0 0);
+  --input: oklch(0.269 0 0);
+  --ring: oklch(0.439 0 0);
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(0.269 0 0);
+  --sidebar-ring: oklch(0.439 0 0);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-switch-background: var(--switch-background);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    /* Optimisations mobile */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Empêcher le zoom sur les inputs sur iOS */
+    -webkit-text-size-adjust: 100%;
+    /* Améliorer le scroll sur mobile */
+    -webkit-overflow-scrolling: touch;
+    /* Supprimer le highlight bleu sur tap (mobile) */
+    -webkit-tap-highlight-color: transparent;
+    /* Font size minimum pour éviter le zoom automatique sur iOS */
+    font-size: 16px;
+  }
+
+  /* Optimisations pour les écrans très petits */
+  @media (max-width: 375px) {
+    :root {
+      --font-size: 15px;
+    }
+    .container {
+      @apply px-2;
+    }
+  }
+
+  @media (max-width: 350px) {
+    :root {
+      --font-size: 14px;
+    }
+  }
+
+  /* Améliorer les interactions tactiles */
+  button,
+  [role='button'],
+  [data-radix-collection-item],
+  a[role='button'] {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* S'assurer que les inputs ont une taille de police suffisante pour iOS */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/**
+ * Base typography. This is not applied to elements which have an ancestor with a Tailwind text class.
+ */
+@layer base {
+  :where(:not(:has([class*=' text-']), :not(:has([class^='text-'])))) {
+    h1 {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.5;
+    }
+
+    h2 {
+      font-size: var(--text-xl);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.5;
+    }
+
+    h3 {
+      font-size: var(--text-lg);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.5;
+    }
+
+    h4,
+    [data-slot='card-title'] {
+      font-size: var(--text-base);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.5;
+    }
+
+    p {
+      font-size: var(--text-base);
+      font-weight: var(--font-weight-normal);
+      line-height: 1.5;
+    }
+
+    label {
+      font-size: var(--text-base);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.5;
+    }
+
+    button {
+      font-size: var(--text-base);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.5;
+    }
+
+    input {
+      font-size: var(--text-base);
+      font-weight: var(--font-weight-normal);
+      line-height: 1.5;
+    }
+  }
+}
+
+html {
+  font-size: var(--font-size);
+}
+
+/* Optimisations spécifiques pour mobile */
+@layer utilities {
+  /* Classe pour optimiser les interactions tactiles */
+  .touch-manipulation {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Classe pour limiter le nombre de lignes affichées */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Forcer la troncature dans les Select pour éviter le débordement */
+  [data-radix-select-trigger] {
+    max-width: 100%;
+  }
+
+  [data-radix-select-trigger] > span,
+  [data-radix-select-trigger] [data-radix-select-value] {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-radix-select-content] {
+    max-width: calc(100vw - 2rem) !important;
+  }
+
+  [data-radix-select-item] {
+    max-width: 100%;
+  }
+
+  [data-radix-select-item] > span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+  }
+
+  /* Styles additionnels avec data-slot pour shadcn */
+  [data-slot='select-trigger'] {
+    max-width: 100% !important;
+  }
+
+  [data-slot='select-value'] {
+    max-width: calc(100% - 2rem) !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    display: block !important;
+  }
+
+  /* Cibler TOUS les spans à l'intérieur du select-value */
+  [data-slot='select-value'] span,
+  [data-slot='select-value'] > span {
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    display: block !important;
+  }
+
+  /* Cibler le trigger wrapper span */
+  [data-slot='select-trigger'] > span:first-child {
+    max-width: calc(100% - 2rem) !important;
+    overflow: hidden !important;
+  }
+
+  [data-slot='select-content'] {
+    max-width: calc(100vw - 2rem) !important;
+  }
+
+  [data-slot='select-item'] {
+    max-width: 100% !important;
+  }
+
+  [data-slot='select-item'] [data-radix-select-item-text] {
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    display: block !important;
+  }
+
+  /* Breakpoint personnalisé pour les très petits écrans */
+  @media (min-width: 480px) {
+    .xs\:inline-block {
+      display: inline-block;
+    }
+
+    .xs\:inline {
+      display: inline;
+    }
+  }
+
+  /* Optimisations pour les petits écrans */
+  @media (max-width: 350px) {
+    .container {
+      @apply px-2;
+    }
+
+    /* Réduire la taille des boutons sur très petits écrans */
+    button {
+      @apply text-sm;
+    }
+
+    /* Ajuster la hauteur du header */
+    header {
+      min-height: 3rem;
+    }
+
+    /* Réduire l'espacement des cards */
+    [class*='space-y-'] > * + * {
+      margin-top: 0.75rem;
+    }
+  }
+
+  /* Classes pour les z-index */
+  .z-header {
+    z-index: 100;
+  }
+
+  .z-dropdown {
+    z-index: 110;
+  }
+
+  .z-modal {
+    z-index: 120;
+  }
+
+  .z-floating {
+    z-index: 90;
+  }
+
+  .z-floating-menu {
+    z-index: 100;
+  }
+}
+
+/* Scrollbar fine pour WebKit */
+@layer base {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--muted);
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-foreground);
+  }
+}
+
+/* Améliorer les animations de focus et active sur mobile */
+@layer base {
+  .active\:scale-95:active {
+    transform: scale(0.95);
+  }
+
+  .focus\:scale-95:focus {
+    transform: scale(0.95);
+  }
+
+  /* Animation smooth pour les transitions de scale */
+  button,
+  [role='button'] {
+    transition:
+      transform 0.1s ease-in-out,
+      box-shadow 0.2s ease-in-out;
+  }
+
+  /* Styles pour les dropdown menus sur mobile */
+  [data-radix-popper-content-wrapper] {
+    z-index: 110 !important;
+  }
+
+  /* Assurer que les dialogs sont au-dessus de tout */
+  [data-radix-dialog-overlay] {
+    z-index: 120 !important;
+  }
+
+  [data-radix-dialog-content] {
+    z-index: 121 !important;
+  }
+
+  /* Styles pour le dialog HTML natif de recherche */
+  dialog {
+    margin: 0;
+    padding: 0;
+    border: none;
+    width: 100vw;
+    height: 100vh;
+    max-width: 100vw;
+    max-height: 100vh;
+    overflow: hidden;
+  }
+
+  dialog::backdrop {
+    background: transparent;
+  }
+
+  /* Bloquer le scroll du body quand le dialog est ouvert */
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
