@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 import { deleteOwnAccount, errorMessage } from '@/api';
@@ -13,29 +13,31 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-
-const CONFIRMATION = 'Supprimer';
+import { PasswordInput } from '@/features/auth/PasswordInput';
 
 export function DeleteAccountDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { store } = useApp();
-  const [text, setText] = useState('');
+  const { state, store } = useApp();
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const close = () => {
-    setText('');
+    setPassword('');
+    setError(null);
     onClose();
   };
 
-  const deleteAccount = async () => {
+  const deleteAccount = async (event: FormEvent) => {
+    event.preventDefault();
+    setError(null);
     setIsDeleting(true);
     try {
-      await deleteOwnAccount();
+      await deleteOwnAccount(password);
       store.close();
       toast.success('Votre compte a été supprimé définitivement');
-    } catch (error) {
-      toast.error(errorMessage(error, 'Erreur lors de la suppression du compte'));
+    } catch (cause) {
+      setError(errorMessage(cause, 'Erreur lors de la suppression du compte'));
       setIsDeleting(false);
     }
   };
@@ -49,35 +51,35 @@ export function DeleteAccountDialog({ open, onClose }: { open: boolean; onClose:
             Supprimer définitivement votre compte
           </AlertDialogTitle>
           <AlertDialogDescription>
-            ⚠️ Cette action est irréversible. Toutes vos données (budgets, dépenses, sauvegardes)
-            seront définitivement supprimées.
+            Cette action est irréversible. Votre compte et vos données personnelles seront effacés.
+            {state.user?.householdId &&
+              ' Le budget commun reste accessible aux autres membres du ménage.'}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <div className="space-y-2 py-4">
-          <Label htmlFor="delete-confirm" className="inline">
-            Pour confirmer, tapez <span className="font-bold text-destructive">{CONFIRMATION}</span>
-          </Label>
-          <Input
-            id="delete-confirm"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            placeholder={CONFIRMATION}
-            autoComplete="off"
-            className="mt-2"
-          />
-        </div>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Annuler</AlertDialogCancel>
-          <Button
-            type="button"
-            variant="destructive"
-            size="touch"
-            disabled={text !== CONFIRMATION || isDeleting}
-            onClick={() => void deleteAccount()}
-          >
-            {isDeleting ? 'Suppression en cours...' : 'Supprimer définitivement'}
-          </Button>
-        </AlertDialogFooter>
+        <form onSubmit={(event) => void deleteAccount(event)} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="delete-password">Mot de passe</Label>
+            <PasswordInput
+              id="delete-password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              aria-describedby={error ? 'delete-error' : undefined}
+              required
+            />
+            {error && (
+              <p id="delete-error" role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Annuler</AlertDialogCancel>
+            <Button type="submit" variant="destructive" size="touch" disabled={isDeleting}>
+              {isDeleting ? 'Suppression en cours...' : 'Supprimer définitivement'}
+            </Button>
+          </AlertDialogFooter>
+        </form>
       </AlertDialogContent>
     </AlertDialog>
   );

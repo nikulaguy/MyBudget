@@ -114,30 +114,9 @@ test('rejoint un ménage : ses données remplacent celles à l’écran', async 
   await signin(page);
   await goTo(page, 'Paramètres');
   await page.getByRole('button', { name: 'Accepter' }).click();
-  await expect(page.getByText('Vous faites partie d')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Quitter le ménage' })).toBeVisible();
   await goTo(page, 'Accueil');
   await expect(budgetCard(page, 'Alimentation')).toContainText('379.50€');
   expect(server.data.get('h1')!.budgetReferences).toHaveLength(6);
   expect(server.data.get('u1')!.budgetReferences).toHaveLength(0);
-});
-
-test('restaure une sauvegarde locale', async ({ page, server }) => {
-  page.on('dialog', (dialog) => void dialog.accept());
-  await signin(page);
-  await goTo(page, 'Paramètres');
-  await page.getByRole('button', { name: 'Créer une sauvegarde' }).click();
-  await expect(page.getByText('1 sauvegarde disponible')).toBeVisible();
-  await goTo(page, 'Accueil');
-  await addExpense(page, 'Santé', '10', 'Dentiste');
-  await goTo(page, 'Paramètres');
-  await page
-    .getByRole('button', { name: /^Restaurer la sauvegarde/ })
-    .last()
-    .click();
-  await expect(page.getByText('Sauvegarde restaurée et synchronisée')).toBeVisible();
-  await goTo(page, 'Accueil');
-  await expect(budgetCard(page, 'Santé')).toContainText('60.00€');
-  expect(server.data.get('h1')!.monthlyBudgets!.find((b) => b.id.startsWith('b6'))).toMatchObject({
-    currentAmount: 60,
-  });
 });

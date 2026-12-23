@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { closeSession, refreshSession } from './client';
+import { closeSession, refreshSession, request } from './client';
 import { session } from './session';
 
 function memoryStorage() {
@@ -35,4 +35,20 @@ it('ne rouvre pas une session fermée pendant son renouvellement', async () => {
   answer(Response.json({ session: tokens('tardif') }));
   await expect(refresh).rejects.toThrow('Session expirée');
   expect(session.accessToken()).toBe('a-nouveau');
+});
+
+it("garde le message d'un refus 401 sans renouveler la session", async () => {
+  const urls: string[] = [];
+  vi.stubGlobal('fetch', (url: string) => {
+    urls.push(url);
+    return Promise.resolve(
+      Response.json({ error: 'Le mot de passe actuel est incorrect' }, { status: 401 }),
+    );
+  });
+  session.save(tokens('valide'), 'u1');
+  await expect(request('/auth/change-password', { method: 'PUT' })).rejects.toMatchObject({
+    kind: 'server',
+    message: 'Le mot de passe actuel est incorrect',
+  });
+  expect(urls).toHaveLength(1);
 });

@@ -100,8 +100,8 @@ export async function getSession(): Promise<User | null> {
 
 export const signout = closeSession;
 
-export async function deleteOwnAccount(): Promise<void> {
-  await request('/account/delete', { method: 'DELETE' });
+export async function deleteOwnAccount(password: string): Promise<void> {
+  await request('/account/delete', { method: 'DELETE', body: { password } });
   session.clear();
 }
 
@@ -127,6 +127,22 @@ export const saveUserData = (data: ServerData) =>
 
 export const forceImport = (data: ServerData) =>
   request<{ version: number }>('/user/data/force-import', { method: 'POST', body: data });
+
+/** Sauvegarde automatique du serveur, commune au ménage. */
+export interface Backup {
+  id: string;
+  timestamp: number;
+}
+
+export const getBackups = async (): Promise<Backup[]> => {
+  const { backups } = await request<{ backups: { key: string; timestamp: number }[] }>(
+    '/user/data/backups',
+  );
+  return backups.map(({ key, timestamp }) => ({ id: key.split(':').pop()!, timestamp }));
+};
+
+export const getBackup = async (id: string) =>
+  (await request<{ backup: { data: ServerData } }>(`/user/data/backups/${id}`)).backup.data;
 
 export const getInvitations = () =>
   request<{ sent: Invitation[]; received: Invitation[] }>('/invitations');

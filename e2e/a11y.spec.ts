@@ -7,6 +7,7 @@ import {
   signin,
   test,
 } from './helpers';
+import { sampleData } from './server';
 
 const SIZES = [
   { width: 375, height: 740 },
@@ -37,7 +38,8 @@ for (const viewport of SIZES) {
     });
 
     for (const name of PAGES) {
-      test(name, async ({ page }) => {
+      test(name, async ({ page, server }) => {
+        for (let i = 5; i > 0; i -= 1) server.addBackup(sampleData(), Date.now() - i * 86_400_000);
         await signin(page);
         if (viewport.width < 768) {
           await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
@@ -110,15 +112,11 @@ test('fenêtres des paramètres et des budgets', async ({ page }) => {
   await signin(page);
   const nav = page.getByRole('navigation');
   await nav.getByRole('button', { name: 'Paramètres' }).click();
-  for (const name of [
-    "Outil de récupération d'urgence",
-    'Changer le mot de passe',
-    'Supprimer mon compte',
-  ]) {
+  for (const name of ['Changer le mot de passe', 'Quitter le ménage', 'Supprimer mon compte']) {
     await page.getByRole('button', { name }).click();
     await expect(page.locator('[role=dialog], [role=alertdialog]')).toBeVisible();
     await expectAccessible(page);
-    if (name !== "Outil de récupération d'urgence") await expectConsistentActions(page);
+    await expectConsistentActions(page);
     await page.keyboard.press('Escape');
     await expect(page.locator('[role=dialog], [role=alertdialog]')).toBeHidden();
   }

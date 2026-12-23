@@ -48,6 +48,7 @@ class FakeServer implements SyncApi {
     return { version: current + 1 };
   }
   async forceImport(data: ServerData) {
+    this.check();
     this.data = clone({ ...data, _version: (this.data?._version ?? 0) + 1 });
     return { version: this.data!._version! };
   }
@@ -233,24 +234,30 @@ describe('pannes', () => {
 });
 
 describe('restauration', () => {
-  it('remplace vraiment les données, même après un conflit', async () => {
+  it('remplace les données, même si le serveur a avancé', async () => {
     const server = new FakeServer(initial());
     const { store } = await openStore(server);
-    const backup = clone(store.backupData());
     add(store, 'a', 10);
     await store.flush();
     server.data = { ...server.data, _version: 20 };
-    store.replaceLocally(backup);
-    expect(await store.saveReplacement()).toBe(true);
+    await store.replaceData(initial());
     expect(amounts(server.data)['b1-2026-01']).toBe(100);
+    expect(amounts(store.state)['b1-2026-01']).toBe(100);
+    expect(store.isDirty).toBe(false);
+
+    add(store, 'b', 5);
+    expect(await store.flush()).toBe(true);
+    expect(amounts(server.data)['b1-2026-01']).toBe(95);
   });
 
-  it("n'envoie rien tant que la personne n'a pas accepté", async () => {
+  it("ne change rien si l'envoi échoue", async () => {
     const server = new FakeServer(initial());
     const { store } = await openStore(server);
-    store.replaceLocally({ ...initial(), monthlyBudgets: [] });
+    add(store, 'a', 10);
     await store.flush();
-    await store.poll();
-    expect(server.saves).toBe(0);
+    server.offline = true;
+    await expect(store.replaceData(initial())).rejects.toThrow('hors ligne');
+    expect(amounts(store.state)['b1-2026-01']).toBe(90);
+    expect(store.isDirty).toBe(false);
   });
 });
