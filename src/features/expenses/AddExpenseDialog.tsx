@@ -101,20 +101,11 @@ export function AddExpenseDialog({
               onChange={(value) => update({ day: value })}
               help="Par défaut : aujourd'hui"
             />
-            <DialogFooter className="flex flex-col sm:flex-row gap-2 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={close}
-                className="w-full sm:w-auto order-2 sm:order-1 min-h-[48px]"
-              >
+            <DialogFooter className="pt-2">
+              <Button type="button" variant="outline" onClick={close} size="touch">
                 Annuler
               </Button>
-              <Button
-                type="submit"
-                disabled={!budgetId}
-                className="w-full sm:w-auto order-1 sm:order-2 min-h-[48px]"
-              >
+              <Button type="submit" disabled={!budgetId} size="touch">
                 Ajouter la dépense
               </Button>
             </DialogFooter>

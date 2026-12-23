@@ -95,20 +95,11 @@ export function DuplicateWarningDialog({
             Voulez-vous tout de même ajouter cette nouvelle dépense ?
           </p>
         </div>
-        <DialogFooter className="flex flex-col sm:flex-row gap-2 pt-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            className="w-full sm:w-auto order-2 sm:order-1 min-h-[48px]"
-          >
+        <DialogFooter className="pt-2">
+          <Button type="button" variant="outline" onClick={onClose} size="touch">
             Annuler
           </Button>
-          <Button
-            type="button"
-            onClick={onConfirm}
-            className="w-full sm:w-auto order-1 sm:order-2 min-h-[48px]"
-          >
+          <Button type="button" onClick={onConfirm} size="touch">
             Confirmer l'ajout
           </Button>
         </DialogFooter>

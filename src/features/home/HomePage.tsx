@@ -63,9 +63,7 @@ export function HomePage() {
     <div className="min-h-screen bg-background pb-20">
       <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6 max-w-full">
         <div>
-          <PageTitle className="text-2xl sm:text-3xl text-[36px]">
-            Bonjour {state.user?.firstName || 'Utilisateur'}
-          </PageTitle>
+          <PageTitle>Bonjour {state.user?.firstName || 'Utilisateur'}</PageTitle>
         </div>
 
         <div className="space-y-5 sm:space-y-6">

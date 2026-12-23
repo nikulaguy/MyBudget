@@ -40,24 +40,18 @@ function DeleteConfirmation({
         <p className="text-sm">{question}</p>
       </div>
       <div className="flex gap-2">
-        <Button
-          type="button"
-          variant="destructive"
-          size="sm"
-          autoFocus
-          onClick={onConfirm}
-          className="flex-1 min-h-[40px]"
-        >
-          Confirmer
+        <Button type="button" variant="outline" size="touch" onClick={onCancel} className="flex-1">
+          Annuler
         </Button>
         <Button
           type="button"
-          variant="outline"
-          size="sm"
-          onClick={onCancel}
-          className="flex-1 min-h-[40px]"
+          variant="destructive"
+          size="touch"
+          autoFocus
+          onClick={onConfirm}
+          className="flex-1"
         >
-          Annuler
+          Confirmer
         </Button>
       </div>
     </div>
@@ -205,28 +199,23 @@ function EditExpenseForm({
           />
         )}
 
-        <DialogFooter className="flex flex-col sm:flex-row gap-2 pt-2">
+        <DialogFooter className="pt-2">
           <Button
             type="button"
             variant="ghost"
             size="icon"
             onClick={() => setIsConfirmingDelete(true)}
             disabled={isConfirmingDelete}
-            className="text-destructive hover:text-destructive hover:bg-destructive/10 sm:mr-auto min-h-[48px] w-full sm:w-10"
+            className="text-destructive hover:text-destructive hover:bg-destructive/10 sm:mr-auto h-12 w-full sm:w-12"
             aria-label="Supprimer la dépense"
           >
             <Trash2 className="h-4 w-4 sm:mx-auto" />
             <span className="sm:hidden ml-2">Supprimer</span>
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            className="w-full sm:w-auto order-2 sm:order-1 min-h-[48px]"
-          >
+          <Button type="button" variant="outline" onClick={onClose} size="touch">
             Annuler
           </Button>
-          <Button type="submit" className="w-full sm:w-auto order-1 sm:order-2 min-h-[48px]">
+          <Button type="submit" size="touch">
             Enregistrer
           </Button>
         </DialogFooter>

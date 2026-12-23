@@ -90,12 +90,13 @@ export function SessionExpiredModal() {
             <Button
               type="button"
               variant="outline"
+              size="touch"
               onClick={() => void signout()}
               disabled={isLoading}
             >
               Se déconnecter
             </Button>
-            <Button type="submit" disabled={isLoading || !password}>
+            <Button type="submit" size="touch" disabled={isLoading || !password}>
               {isLoading ? 'Reconnexion...' : 'Se reconnecter'}
             </Button>
           </AlertDialogFooter>

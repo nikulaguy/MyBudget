@@ -70,7 +70,7 @@ export function ExpenseListPage() {
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div className="flex-1 min-w-0">
-              <PageTitle className="text-2xl sm:text-3xl break-words">{reference?.name}</PageTitle>
+              <PageTitle className="break-words">{reference?.name}</PageTitle>
               {category && <p className="text-muted-foreground capitalize">{category.name}</p>}
             </div>
           </div>

@@ -80,3 +80,25 @@ export async function expectNoOverflow(page: Page) {
   );
   expect(overflow).toBeLessThanOrEqual(0);
 }
+
+/** Actions d'une fenêtre : 48 px de haut, l'action principale en haut sur mobile, à droite sinon. */
+export async function expectConsistentActions(page: Page) {
+  const footer = page.locator('[data-slot=dialog-footer], [data-slot=alert-dialog-footer]');
+  const boxes = await footer.getByRole('button').evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const { x, y, height } = button.getBoundingClientRect();
+      return { x, y, height };
+    }),
+  );
+  expect(boxes.length).toBeGreaterThan(1);
+  for (const { height } of boxes) expect(height).toBeCloseTo(48, 0);
+  const [secondary, main] = boxes.slice(-2);
+  if (page.viewportSize()!.width < 640) expect(main.y).toBeLessThan(secondary.y);
+  else expect(main.x).toBeGreaterThan(secondary.x);
+}
+
+export async function expectPageTitleStyle(page: Page) {
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toHaveCSS('font-size', page.viewportSize()!.width < 640 ? '24px' : '30px');
+  await expect(title).toHaveCSS('font-weight', '500');
+}

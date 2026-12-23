@@ -1,4 +1,12 @@
-import { expect, expectAccessible, expectNoOverflow, signin, test } from './helpers';
+import {
+  expect,
+  expectAccessible,
+  expectConsistentActions,
+  expectNoOverflow,
+  expectPageTitleStyle,
+  signin,
+  test,
+} from './helpers';
 
 const SIZES = [
   { width: 375, height: 740 },
@@ -37,6 +45,7 @@ for (const viewport of SIZES) {
         }
         await page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
         await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+        await expectPageTitleStyle(page);
         await expectAccessible(page);
         await expectNoOverflow(page);
         await page.screenshot({
@@ -64,6 +73,7 @@ for (const viewport of SIZES) {
         await page.getByRole('menuitem', { name: action, exact: true }).click();
         await expect(page.getByRole('dialog', { name: action })).toBeVisible();
         await expectAccessible(page);
+        await expectConsistentActions(page);
         await shot(action);
         await escape();
       }
@@ -78,16 +88,19 @@ for (const viewport of SIZES) {
 
       await page.getByRole('button', { name: 'Voir les dépenses de Spectacles' }).click();
       await expectAccessible(page);
+      await expectPageTitleStyle(page);
       await expectNoOverflow(page);
       await shot('Détail');
       await page.getByRole('button', { name: 'Modifier la dépense Concert à trois' }).click();
       await page.getByRole('tab', { name: 'Remboursements' }).click();
       await expectAccessible(page);
+      await expectConsistentActions(page);
       await shot('Remboursements');
       await escape();
       await page.getByRole('button', { name: /^Supprimer toutes les dépenses/ }).click();
       await expect(page.getByRole('alertdialog')).toBeVisible();
       await expectAccessible(page);
+      await expectConsistentActions(page);
       await page.getByRole('button', { name: 'Annuler' }).click();
     });
   });
@@ -105,6 +118,7 @@ test('fenêtres des paramètres et des budgets', async ({ page }) => {
     await page.getByRole('button', { name }).click();
     await expect(page.locator('[role=dialog], [role=alertdialog]')).toBeVisible();
     await expectAccessible(page);
+    if (name !== "Outil de récupération d'urgence") await expectConsistentActions(page);
     await page.keyboard.press('Escape');
     await expect(page.locator('[role=dialog], [role=alertdialog]')).toBeHidden();
   }
@@ -118,6 +132,7 @@ test('fenêtres des paramètres et des budgets', async ({ page }) => {
     await page.getByRole('button', { name }).last().click();
     await expect(page.locator('[role=dialog], [role=alertdialog]')).toBeVisible();
     await expectAccessible(page);
+    await expectConsistentActions(page);
     await page.keyboard.press('Escape');
     await expect(page.locator('[role=dialog], [role=alertdialog]')).toBeHidden();
   }
