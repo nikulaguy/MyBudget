@@ -26,10 +26,9 @@ Les parcours `e2e` tournent sur un serveur simulé avec des données fictives : 
 
 ## Publier
 
-Chaque ajout sur `main` publie le site sur GitHub Pages, après les vérifications. Réglages du dépôt :
+Chaque ajout sur `main` publie le site sur GitHub Pages, après les vérifications. Réglage du dépôt : Settings > Pages > Source : GitHub Actions.
 
-- Settings > Pages > Source : GitHub Actions.
-- Settings > Secrets and variables > Actions > Variables : `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`.
+L'adresse du projet Supabase et sa clé publique `anon` sont dans `.env.production`.
 
 ## Organisation
 
