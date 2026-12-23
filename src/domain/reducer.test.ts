@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findMonthlyBudget } from './budget';
+import { diagnoseMonth } from './diagnostic';
 import { appState, category, expense, monthly, reference } from './fixtures';
 import { reducer, type Action } from './reducer';
 import type { AppState } from './types';
@@ -245,4 +246,80 @@ it('répare un solde faux et les mois suivants', () => {
   start.monthlyBudgets[2] = monthly('2026-03', 290);
   const state = run(start, { type: 'REPAIR_MONTH', payload: '2026-01' });
   expect(state.monthlyBudgets.map((item) => item.currentAmount)).toEqual([100, 200, 300]);
+});
+
+describe("changement du montant d'un budget", () => {
+  const show = (payload: string): Action => ({ type: 'INITIALIZE_MONTHLY_BUDGETS', payload });
+  const setAmount = (amount: number): Action => ({
+    type: 'UPDATE_BUDGET_REFERENCE',
+    payload: reference({ amount }),
+  });
+  const carryover = [category({ allowCarryover: true })];
+
+  it("ne s'applique qu'une fois, sans toucher aux mois précédents", () => {
+    // Janvier soldé à zéro, puis montant déjà changé par une version précédente.
+    const reset = expense({ amount: 200, budgetMonth: '2026-02' });
+    const start = appState({
+      budgetCategories: carryover,
+      budgetReferences: [reference({ amount: 148.33 })],
+      monthlyBudgets: [monthly('2026-01', 100), monthly('2026-02', 248.33, [reset])],
+    });
+    const state = run(start, show('2026-02'), show('2026-01'), show('2026-02'));
+    expect(at(state, '2026-01')?.currentAmount).toBe(100);
+    expect(at(state, '2026-02')?.currentAmount).toBe(48.33);
+    expect(diagnoseMonth(state, '2026-01')).toEqual([]);
+  });
+
+  it("s'applique au mois affiché et aux suivants", () => {
+    const start = { ...threeMonths(), budgetCategories: carryover, currentMonth: '2026-02' };
+    const state = run(start, setAmount(150), show('2026-01'), show('2026-02'), show('2026-03'));
+    expect(state.monthlyBudgets.map((item) => item.currentAmount)).toEqual([100, 250, 400]);
+    const back = run(state, setAmount(100), show('2026-01'), show('2026-03'));
+    expect(back.monthlyBudgets.map((item) => item.currentAmount)).toEqual([100, 200, 300]);
+  });
+
+  it('ne reporte rien sans report', () => {
+    const start = appState({
+      budgetCategories: [category()],
+      monthlyBudgets: [monthly('2026-01', 100), monthly('2026-02', 100, [expense()])],
+      currentMonth: '2026-02',
+    });
+    const state = run(start, setAmount(150), show('2026-01'), show('2026-02'));
+    expect(state.monthlyBudgets.map((item) => item.currentAmount)).toEqual([100, 140]);
+  });
+
+  it('suit un changement de report', () => {
+    const start = { ...threeMonths(), budgetCategories: carryover, currentMonth: '2026-02' };
+    const toggle = (allowCarryover: boolean): Action => ({
+      type: 'UPDATE_BUDGET_CATEGORY',
+      payload: category({ allowCarryover }),
+    });
+    const off = run(start, toggle(false));
+    expect(off.monthlyBudgets.map((item) => item.currentAmount)).toEqual([100, 100, 100]);
+    expect(run(off, toggle(true)).monthlyBudgets.map((item) => item.currentAmount)).toEqual([
+      100, 200, 300,
+    ]);
+  });
+
+  it("rattrape un report que l'ancienne app n'a pas répercuté", () => {
+    const start = run({ ...threeMonths(), budgetCategories: carryover }, show('2026-02'));
+    const stale = {
+      ...start,
+      monthlyBudgets: start.monthlyBudgets.map((item) =>
+        item.month === '2026-01' ? { ...item, expenses: [expense()], currentAmount: 90 } : item,
+      ),
+    };
+    const state = run(stale, show('2026-02'));
+    expect(state.monthlyBudgets.map((item) => item.currentAmount)).toEqual([90, 190, 290]);
+  });
+
+  it('ne change aucun solde en remontant à un mois absent', () => {
+    const start = appState({
+      budgetCategories: carryover,
+      monthlyBudgets: [monthly('2026-02', 100)],
+      currentMonth: '2026-02',
+    });
+    const state = run(start, { type: 'PREV_MONTH' }, show('2026-01'), show('2026-02'));
+    expect(at(state, '2026-02')?.currentAmount).toBe(100);
+  });
 });

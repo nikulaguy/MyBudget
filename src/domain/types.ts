@@ -71,6 +71,8 @@ export interface MonthlyBudget {
   /** AAAA-MM */
   month: string;
   initialAmount?: number;
+  /** Montant mensuel compris dans `initialAmount`, le reste étant le report. Absent si inconnu. */
+  baseAmount?: number;
   currentAmount: number;
   expenses: Expense[];
 }

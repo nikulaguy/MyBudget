@@ -94,6 +94,44 @@ export function expectedInitialAmount(
   return roundCents(referenceAmount(data, reference) + carryoverInto(data, reference.id, month));
 }
 
+export const storedInitialAmount = (budget: MonthlyBudget) =>
+  budget.initialAmount ?? roundCents(budget.currentAmount - balance(0, budget.expenses));
+
+/** Montant mensuel à mémoriser, si le mois reçoit le report d'un mois existant. */
+export function trackedBase(
+  data: BudgetData,
+  reference: BudgetReference,
+  month: string,
+): Pick<MonthlyBudget, 'baseAmount'> {
+  const isLinkedToPrevious =
+    hasCarryover(data, reference.id) &&
+    !!findMonthlyBudget(data.monthlyBudgets, reference.id, shiftMonth(month, -1));
+  return isLinkedToPrevious ? { baseAmount: referenceAmount(data, reference) } : {};
+}
+
+/**
+ * Montant initial correct d'un mois existant.
+ *
+ * Un mois garde le montant mensuel qu'il avait : changer un budget ne réécrit pas le passé. Seul un
+ * report périmé est corrigé, et seulement si le montant mensuel du mois est connu.
+ */
+export function correctInitialAmount(
+  data: BudgetData,
+  reference: BudgetReference,
+  budget: MonthlyBudget,
+): number {
+  const initialAmount = storedInitialAmount(budget);
+  const { month, baseAmount } = budget;
+  if (
+    baseAmount === undefined ||
+    Math.abs(initialAmount - expectedInitialAmount(data, reference, month)) <= 0.01
+  ) {
+    return initialAmount;
+  }
+  const expected = roundCents(baseAmount + carryoverInto(data, reference.id, month));
+  return Math.abs(initialAmount - expected) <= 0.01 ? initialAmount : expected;
+}
+
 export function createMonthlyBudget(
   referenceId: string,
   month: string,

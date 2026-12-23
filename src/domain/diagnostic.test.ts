@@ -10,7 +10,11 @@ it('trouve les écarts, et la réparation les supprime', () => {
     currentMonth: '2026-02',
     monthlyBudgets: [
       monthly('2026-01', 100),
-      { ...monthly('2026-02', 100, [expense({ budgetMonth: '2026-02' })]), currentAmount: 5 },
+      {
+        ...monthly('2026-02', 100, [expense({ budgetMonth: '2026-02' })]),
+        baseAmount: 100,
+        currentAmount: 5,
+      },
       monthly('2026-02', 40, [], 'b2'),
       monthly('2026-02', 0, [], 'inconnu'),
     ],

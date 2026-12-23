@@ -110,7 +110,10 @@ function mergeMonthlyBudgets(
         serverBudget.expenses,
         mostRecent,
       );
-      return expenses === serverBudget.expenses ? serverBudget : { ...serverBudget, expenses };
+      const baseAmount = localChanged ? localBudget.baseAmount : serverBudget.baseAmount;
+      return expenses === serverBudget.expenses && baseAmount === serverBudget.baseAmount
+        ? serverBudget
+        : { ...serverBudget, baseAmount, expenses };
     },
   );
 
