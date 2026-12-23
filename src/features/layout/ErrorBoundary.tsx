@@ -18,7 +18,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     const { error } = this.state;
     if (!error) return this.props.children;
     return (
-      <main className="min-h-screen flex items-center justify-center p-4 bg-background">
+      <main className="min-h-screen flex items-center justify-center p-4 bg-page-background">
         <Card className="max-w-md w-full">
           <CardHeader>
             <div className="flex items-center gap-2">

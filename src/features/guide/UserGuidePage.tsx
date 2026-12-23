@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 export function UserGuidePage({ onBack }: { onBack: () => void }) {
   usePageEntry("Notice d'utilisation");
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-page-background">
       <div className="sticky top-0 z-10 bg-background border-b">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center space-x-3">
@@ -66,7 +66,7 @@ export function UserGuidePage({ onBack }: { onBack: () => void }) {
           <section className="border-t pt-4">
             <h2 className="text-lg font-semibold mb-3">Les pages principales</h2>
             <div className="space-y-4">
-              <div className="bg-muted/50 p-4 rounded-lg">
+              <div className="bg-card border p-4 rounded-lg">
                 <div className="flex items-center space-x-2 mb-2">
                   <Home className="h-4 w-4 text-primary" />
                   <h3 className="font-medium">Accueil</h3>
@@ -80,7 +80,7 @@ export function UserGuidePage({ onBack }: { onBack: () => void }) {
                   <li>• Les budgets vides sont identifiés par le message "Vide"</li>
                 </ul>
               </div>
-              <div className="bg-muted/50 p-4 rounded-lg">
+              <div className="bg-card border p-4 rounded-lg">
                 <div className="flex items-center space-x-2 mb-2">
                   <Receipt className="h-4 w-4 text-primary" />
                   <h3 className="font-medium">Dépenses</h3>
@@ -95,7 +95,7 @@ export function UserGuidePage({ onBack }: { onBack: () => void }) {
                   <li>• Visualisez le total des dépenses et des ajouts</li>
                 </ul>
               </div>
-              <div className="bg-muted/50 p-4 rounded-lg">
+              <div className="bg-card border p-4 rounded-lg">
                 <div className="flex items-center space-x-2 mb-2">
                   <BarChart3 className="h-4 w-4 text-primary" />
                   <h3 className="font-medium">Vue d'ensemble</h3>
@@ -109,7 +109,7 @@ export function UserGuidePage({ onBack }: { onBack: () => void }) {
                   <li>• Budgets organisés par catégories avec jauges de progression</li>
                 </ul>
               </div>
-              <div className="bg-muted/50 p-4 rounded-lg">
+              <div className="bg-card border p-4 rounded-lg">
                 <div className="flex items-center space-x-2 mb-2">
                   <BookMarked className="h-4 w-4 text-primary" />
                   <h3 className="font-medium">Budgets</h3>
@@ -128,7 +128,7 @@ export function UserGuidePage({ onBack }: { onBack: () => void }) {
                   <li>• Les budgets s'affichent organisés par catégories</li>
                 </ul>
               </div>
-              <div className="bg-muted/50 p-4 rounded-lg">
+              <div className="bg-card border p-4 rounded-lg">
                 <div className="flex items-center space-x-2 mb-2">
                   <Settings className="h-4 w-4 text-primary" />
                   <h3 className="font-medium">Paramètres</h3>

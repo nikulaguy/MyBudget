@@ -36,7 +36,7 @@ function SearchContent({ onSelect }: { onSelect: (entry: ExpenseEntry) => void }
   const entries = filterEntries(state, monthEntries, query, formatDate);
 
   return (
-    <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-5 space-y-4 max-w-full overflow-y-auto bg-white h-[calc(100dvh-57px)] sm:h-[calc(100dvh-65px)]">
+    <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-5 space-y-4 max-w-full overflow-y-auto bg-page-background h-[calc(100dvh-57px)] sm:h-[calc(100dvh-65px)]">
       <div className="relative">
         <Search
           className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground"
@@ -189,7 +189,7 @@ export function SearchExpensesModal({ open, onClose }: { open: boolean; onClose:
         ref={dialogRef}
         aria-labelledby="search-title"
         onClose={onClose}
-        className="fixed inset-0 z-50 bg-white"
+        className="fixed inset-0 z-50 bg-page-background"
       >
         <div className="sticky top-0 z-10 bg-white border-b">
           <div className="container mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between">
