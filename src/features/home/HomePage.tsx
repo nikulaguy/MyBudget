@@ -6,6 +6,7 @@ import { PageTitle, usePageEntry } from '@/app/navigation';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { annualAmounts } from '@/domain/annual';
 import { activeOnly, createId, findMonthlyBudget, referenceAmount } from '@/domain/budget';
 import { DEFAULT_CATEGORIES, EXAMPLE_BUDGETS } from '@/domain/defaults';
 import { BudgetCategoryBlock, type BudgetEntry } from './BudgetCategoryBlock';
@@ -29,6 +30,7 @@ export function HomePage() {
         currentAmount:
           findMonthlyBudget(state.monthlyBudgets, reference.id, state.currentMonth)
             ?.currentAmount ?? referenceAmount(state, reference),
+        annual: annualAmounts(state, reference, state.currentMonth),
       }));
 
   const groups = categories
