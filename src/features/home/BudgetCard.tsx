@@ -11,7 +11,7 @@ import type { BudgetEntry } from './BudgetCategoryBlock';
 export function BudgetCard({ entry, as }: { entry: BudgetEntry; as: 'h3' | 'h4' }) {
   const { dispatch } = useApp();
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const { reference, currentAmount } = entry;
+  const { reference, currentAmount, annual } = entry;
   const listButtonId = `expenses-of-${reference.id}`;
 
   const showExpenses = () => {
@@ -56,6 +56,17 @@ export function BudgetCard({ entry, as }: { entry: BudgetEntry; as: 'h3' | 'h4' 
               {formatAmount(currentAmount)}
             </span>
           </div>
+          {annual && (
+            <div className="flex flex-wrap justify-between items-baseline gap-x-2 text-sm text-muted-foreground">
+              <span>Reste sur l'année :</span>
+              <span>
+                <span className={annual.remaining >= 0 ? 'text-green-700' : 'text-red-600'}>
+                  {formatAmount(annual.remaining)}
+                </span>{' '}
+                sur {formatAmount(annual.total)}
+              </span>
+            </div>
+          )}
         </CardContent>
       </Card>
       <AddExpenseDialog open={isAddOpen} onOpenChange={setIsAddOpen} budgetReference={reference} />

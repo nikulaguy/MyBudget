@@ -30,6 +30,16 @@ test('ajoute, modifie, déplace et supprime une dépense', async ({ page, server
   await expect.poll(() => server.data.get('h1')!.monthlyBudgets![3].currentAmount).toBe(110);
 });
 
+test("affiche le reste de l'année des frais mensuels et annuels", async ({ page }) => {
+  await signin(page);
+  await expect(budgetCard(page, 'Santé')).toContainText('720.00€ sur 720.00€');
+  await addExpense(page, 'Santé', '7', 'Pharmacie');
+  await expect(budgetCard(page, 'Santé')).toContainText('Reste :53.00€');
+  await expect(budgetCard(page, 'Santé')).toContainText('713.00€ sur 720.00€');
+  await expect(budgetCard(page, 'Vacances')).toContainText('2310.00€ sur 2400.00€');
+  await expect(budgetCard(page, 'Alimentation')).not.toContainText("Reste sur l'année");
+});
+
 test('prévient avant un doublon', async ({ page }) => {
   await signin(page);
   await page.getByRole('button', { name: 'Ajouter une dépense à Santé' }).click();
