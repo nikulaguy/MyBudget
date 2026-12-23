@@ -119,8 +119,10 @@ export const changePassword = (currentPassword: string, newPassword: string) =>
 
 export const getUsers = async () => (await request<{ users: User[] }>('/users')).users;
 
-export const getUserData = async () =>
-  (await request<{ data: ServerData | null }>('/user/data')).data;
+/** Avec `since`, retourne null si le serveur n'a rien de plus récent que cette version. */
+export const getUserData = async (since = 0) =>
+  (await request<{ data?: ServerData | null }>(since ? `/user/data?since=${since}` : '/user/data'))
+    .data ?? null;
 
 export const saveUserData = (data: ServerData) =>
   request<{ version: number }>('/user/data', { method: 'POST', body: data });

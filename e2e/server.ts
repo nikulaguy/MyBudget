@@ -43,6 +43,8 @@ export class FakeServer {
   backups: { key: string; timestamp: number; data: Blob }[] = [];
   failingCalls = new Set<string>();
   isOffline = false;
+  /** Envois complets des données du ménage. */
+  downloads = 0;
   unknownCalls: string[] = [];
   private refreshTokens = new Map<string, string>();
   private accessTokens = new Map<string, string>();
@@ -83,14 +85,25 @@ export class FakeServer {
     const request = route.request();
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     if (this.isOffline) return route.abort('internetdisconnected');
-    const path = new URL(request.url()).pathname.replace('/functions/v1/make-server-861d23a6', '');
+    const url = new URL(request.url());
+    const path = url.pathname.replace('/functions/v1/make-server-861d23a6', '');
     const bearer = (request.headers().authorization ?? '').replace('Bearer ', '');
     const body = (request.postData() ? request.postDataJSON() : {}) as Json;
-    const { status, json } = this.answer(`${request.method()} ${path}`, bearer, body);
+    const { status, json } = this.answer(
+      `${request.method()} ${path}`,
+      bearer,
+      body,
+      Number(url.searchParams.get('since')),
+    );
     return route.fulfill({ status, json, headers: CORS });
   }
 
-  private answer(call: string, bearer: string, body: Json): { status: number; json: Json } {
+  private answer(
+    call: string,
+    bearer: string,
+    body: Json,
+    since = 0,
+  ): { status: number; json: Json } {
     const ok = (json: Json) => ({ status: 200, json });
     const fail = (status: number, error: string) => ({ status, json: { error } });
 
@@ -125,8 +138,13 @@ export class FakeServer {
     if (this.failingCalls.has(call)) return fail(500, '');
 
     switch (call) {
-      case 'GET /user/data':
-        return ok({ data: this.data.get(key) ?? null });
+      case 'GET /user/data': {
+        const data = this.data.get(key) ?? null;
+        const version = data?._version ?? 0;
+        if (since > 0 && version > 0 && version <= since) return ok({ unchanged: true, version });
+        this.downloads += 1;
+        return ok({ data });
+      }
       case 'POST /user/data': {
         const current = this.data.get(key);
         const version = current?._version ?? 0;
