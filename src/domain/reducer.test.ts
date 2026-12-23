@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { findMonthlyBudget } from './budget';
 import { diagnoseMonth } from './diagnostic';
 import { appState, category, expense, monthly, reference } from './fixtures';
@@ -311,6 +311,21 @@ describe("changement du montant d'un budget", () => {
     };
     const state = run(stale, show('2026-02'));
     expect(state.monthlyBudgets.map((item) => item.currentAmount)).toEqual([90, 190, 290]);
+  });
+
+  it('aligne les mois à venir sur le montant actuel, reports compris', () => {
+    vi.useFakeTimers({ now: new Date(2025, 11, 23) });
+    const months = (start: number[]) =>
+      start.map((amount, index) => monthly(`2026-0${index + 1}`, amount));
+    const fixed = appState({ budgetCategories: [category()], monthlyBudgets: months([100, 95]) });
+    expect(at(run(fixed, { type: 'NEXT_MONTH' }), '2026-02')?.currentAmount).toBe(100);
+    const reported = appState({
+      budgetCategories: carryover,
+      monthlyBudgets: months([30, 900, 950]),
+    });
+    const state = run(reported, show('2026-03'));
+    expect(state.monthlyBudgets.map((item) => item.currentAmount)).toEqual([100, 200, 300]);
+    vi.useRealTimers();
   });
 
   it('ne change aucun solde en remontant à un mois absent', () => {

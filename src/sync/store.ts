@@ -1,3 +1,4 @@
+import { thisMonth } from '@/domain/dates';
 import { ApiError } from '@/api/errors';
 import type { ServerData } from '@/api';
 import { isDirty, mergeData } from '@/domain/merge';
@@ -43,11 +44,6 @@ function readData(data: ServerData | null): BudgetData {
       budget.expenses ? budget : { ...budget, expenses: [] },
     ),
   };
-}
-
-function thisMonth(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 }
 
 /**
