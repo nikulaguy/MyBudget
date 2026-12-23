@@ -84,6 +84,21 @@ test('reporte le solde sur le mois suivant selon la catégorie', async ({ page }
   await expect(budgetCard(page, 'Alimentation')).toContainText('700.00€');
 });
 
+test('ne réécrit pas les mois précédents quand un montant change', async ({ page }) => {
+  await signin(page);
+  await page.getByRole('button', { name: 'Mois suivant' }).click();
+  await goTo(page, 'Budgets');
+  await page.getByRole('button', { name: 'Modifier Alimentation' }).click();
+  await page.getByLabel(/^Montant/).fill('450');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await goTo(page, 'Accueil');
+  await expect(budgetCard(page, 'Alimentation')).toContainText('829.50€');
+  await page.getByRole('button', { name: 'Mois précédent' }).click();
+  await expect(budgetCard(page, 'Alimentation')).toContainText('379.50€');
+  await page.getByRole('button', { name: 'Mois suivant' }).click();
+  await expect(budgetCard(page, 'Alimentation')).toContainText('829.50€');
+});
+
 test('gère les catégories et les budgets', async ({ page, server }) => {
   await signin(page);
   await page.getByRole('button', { name: "Menu d'actions rapides" }).click();

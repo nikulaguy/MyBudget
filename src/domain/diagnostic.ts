@@ -2,9 +2,10 @@ import {
   activeOnly,
   balance,
   carryoverInto,
-  expectedInitialAmount,
+  correctInitialAmount,
   findCategory,
   isActive,
+  storedInitialAmount,
 } from './budget';
 import { dayOf, monthOf } from './dates';
 import type { BudgetCategory, BudgetData, Expense } from './types';
@@ -50,10 +51,10 @@ export function diagnoseMonth(data: BudgetData, month: string): Issue[] {
         });
       }
     }
-    const initialAmount = budget.initialAmount ?? reference.amount;
+    const initialAmount = storedInitialAmount(budget);
     // Un budget supprimé garde le montant de son dernier mois.
     if (isActive(reference)) {
-      const expected = expectedInitialAmount(data, reference, month);
+      const expected = correctInitialAmount(data, reference, budget);
       if (isDifferent(initialAmount, expected)) {
         issues.push({
           type: 'initial-amount',

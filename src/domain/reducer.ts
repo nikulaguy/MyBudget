@@ -1,16 +1,28 @@
 import {
   balance,
+  carryoverInto,
+  correctInitialAmount,
   createMonthlyBudget,
   expectedInitialAmount,
   findMonthlyBudget,
+  hasCarryover,
   isActive,
   propagateDelta,
   referenceAmount,
   roundCents,
+  storedInitialAmount,
+  trackedBase,
 } from './budget';
 import { markReimbursementPaid } from './grouped';
 import { shiftMonth } from './dates';
-import type { AppState, BudgetCategory, BudgetReference, Expense, User } from './types';
+import type {
+  AppState,
+  BudgetCategory,
+  BudgetReference,
+  Expense,
+  MonthlyBudget,
+  User,
+} from './types';
 
 export type Action =
   | { type: 'SET_USER'; payload: User | null }
@@ -79,18 +91,16 @@ function changeExpenses(
   if (!target) {
     const reference = state.budgetReferences.find((item) => item.id === referenceId);
     if (!createIfMissing || !reference) return state;
-    target = createMonthlyBudget(
-      referenceId,
-      month,
-      expectedInitialAmount(state, reference, month),
-    );
+    target = {
+      ...createMonthlyBudget(referenceId, month, expectedInitialAmount(state, reference, month)),
+      ...trackedBase(state, reference, month),
+    };
     monthlyBudgets = [...monthlyBudgets, target];
   }
 
   const expenses = change(target.expenses);
   if (expenses === target.expenses) return state;
-  const initialAmount =
-    target.initialAmount ?? roundCents(target.currentAmount - balance(0, target.expenses));
+  const initialAmount = storedInitialAmount(target);
   const updated = {
     ...target,
     initialAmount,
@@ -125,14 +135,39 @@ function createMonth(
   initialAmount: (reference: BudgetReference) => number,
 ): AppState {
   if (state.monthlyBudgets.some((budget) => budget.month === month)) return state;
-  const created = state.budgetReferences
-    .filter(isActive)
-    .map((reference) => createMonthlyBudget(reference.id, month, initialAmount(reference)));
+  const created = state.budgetReferences.filter(isActive).map((reference) => ({
+    ...createMonthlyBudget(reference.id, month, initialAmount(reference)),
+    ...trackedBase(state, reference, month),
+  }));
   if (created.length === 0) return state;
   return { ...state, monthlyBudgets: [...state.monthlyBudgets, ...created] };
 }
 
-/** Crée le mois s'il est absent, sinon corrige les montants initiaux devenus faux. */
+/** Change le montant initial d'un mois et répercute l'écart sur les suivants. */
+function setInitialAmount(
+  state: AppState,
+  budget: MonthlyBudget,
+  initialAmount: number,
+  base: Pick<MonthlyBudget, 'baseAmount'>,
+): AppState {
+  const updated = {
+    ...budget,
+    ...base,
+    initialAmount,
+    currentAmount: balance(initialAmount, budget.expenses),
+  };
+  const next = {
+    ...state,
+    monthlyBudgets: state.monthlyBudgets.map((item) => (item === budget ? updated : item)),
+  };
+  const delta = updated.currentAmount - budget.currentAmount;
+  return {
+    ...next,
+    monthlyBudgets: propagateDelta(next, budget.budgetReferenceId, budget.month, delta),
+  };
+}
+
+/** Crée le mois s'il est absent, sinon corrige les reports périmés. */
 function initializeMonth(state: AppState, month: string): AppState {
   const created = createMonth(state, month, (reference) =>
     expectedInitialAmount(state, reference, month),
@@ -143,26 +178,48 @@ function initializeMonth(state: AppState, month: string): AppState {
   for (const reference of state.budgetReferences.filter(isActive)) {
     const budget = findMonthlyBudget(next.monthlyBudgets, reference.id, month);
     if (!budget) continue;
-    const initialAmount = expectedInitialAmount(next, reference, month);
-    if (Math.abs((budget.initialAmount ?? reference.amount) - initialAmount) <= 0.01) continue;
-    const updated = {
-      ...budget,
-      initialAmount,
-      currentAmount: balance(initialAmount, budget.expenses),
-    };
-    next = {
-      ...next,
-      monthlyBudgets: next.monthlyBudgets.map((item) => (item === budget ? updated : item)),
-    };
-    next = {
-      ...next,
-      monthlyBudgets: propagateDelta(
-        next,
-        reference.id,
-        month,
-        updated.currentAmount - budget.currentAmount,
-      ),
-    };
+    const initialAmount = correctInitialAmount(next, reference, budget);
+    const isCurrent =
+      Math.abs(initialAmount - expectedInitialAmount(next, reference, month)) <= 0.01;
+    const base = isCurrent ? trackedBase(next, reference, month) : {};
+    const isBaseKnown = base.baseAmount === undefined || base.baseAmount === budget.baseAmount;
+    if (initialAmount === storedInitialAmount(budget) && isBaseKnown) continue;
+    next = setInitialAmount(next, budget, initialAmount, base);
+  }
+  return next;
+}
+
+/** Applique un changement de budget ou de catégorie au mois affiché et aux suivants. */
+function applyAmounts(before: AppState, after: AppState): AppState {
+  let next = after;
+  for (const reference of after.budgetReferences.filter(isActive)) {
+    const previous = before.budgetReferences.find((item) => item.id === reference.id);
+    if (!previous) continue;
+    const oldAmount = referenceAmount(before, previous);
+    const amount = referenceAmount(after, reference);
+    const carryover = hasCarryover(after, reference.id);
+    const isCarryoverChanged = carryover !== hasCarryover(before, reference.id);
+    if (amount === oldAmount && !isCarryoverChanged) continue;
+
+    const months = after.monthlyBudgets
+      .filter(
+        (budget) => budget.budgetReferenceId === reference.id && budget.month >= after.currentMonth,
+      )
+      .map((budget) => budget.month)
+      .sort();
+    for (const month of months) {
+      const budget = findMonthlyBudget(next.monthlyBudgets, reference.id, month)!;
+      const initialAmount =
+        isCarryoverChanged || !carryover
+          ? amount + carryoverInto(next, reference.id, month)
+          : storedInitialAmount(budget) + amount - (budget.baseAmount ?? oldAmount);
+      const isBaseKnown = isCarryoverChanged || budget.baseAmount !== undefined;
+      const base = {
+        baseAmount: undefined,
+        ...(isBaseKnown && trackedBase(next, reference, month)),
+      };
+      next = setInitialAmount(next, budget, roundCents(initialAmount), base);
+    }
   }
   return next;
 }
@@ -177,8 +234,7 @@ function repairMonth(state: AppState, month: string): AppState {
     ),
   };
   for (const budget of next.monthlyBudgets.filter((item) => item.month === month)) {
-    const initialAmount =
-      budget.initialAmount ?? roundCents(budget.currentAmount - balance(0, budget.expenses));
+    const initialAmount = storedInitialAmount(budget);
     const currentAmount = balance(initialAmount, budget.expenses);
     if (Math.abs(currentAmount - budget.currentAmount) <= 0.01) continue;
     next = {
@@ -314,16 +370,16 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, budgetCategories: [...state.budgetCategories, touch(action.payload)] };
 
     case 'UPDATE_BUDGET_CATEGORY':
-      return {
+      return applyAmounts(state, {
         ...state,
         budgetCategories: state.budgetCategories.map((category) =>
           category.id === action.payload.id ? touch(action.payload, category) : category,
         ),
-      };
+      });
 
     case 'REMOVE_BUDGET_CATEGORY': {
       const ids = categoryTree(state.budgetCategories, action.payload);
-      return {
+      return applyAmounts(state, {
         ...state,
         budgetCategories: state.budgetCategories.map((category) =>
           ids.has(category.id) ? markDeleted(category) : category,
@@ -331,26 +387,29 @@ export function reducer(state: AppState, action: Action): AppState {
         budgetReferences: state.budgetReferences.map((reference) =>
           ids.has(reference.categoryId) ? markDeleted(reference) : reference,
         ),
-      };
+      });
     }
 
     case 'ADD_BUDGET_REFERENCE':
-      return { ...state, budgetReferences: [...state.budgetReferences, touch(action.payload)] };
+      return applyAmounts(state, {
+        ...state,
+        budgetReferences: [...state.budgetReferences, touch(action.payload)],
+      });
 
     case 'UPDATE_BUDGET_REFERENCE':
-      return {
+      return applyAmounts(state, {
         ...state,
         budgetReferences: state.budgetReferences.map((reference) =>
           reference.id === action.payload.id ? touch(action.payload, reference) : reference,
         ),
-      };
+      });
 
     case 'DELETE_BUDGET_REFERENCE':
-      return {
+      return applyAmounts(state, {
         ...state,
         budgetReferences: state.budgetReferences.map((reference) =>
           reference.id === action.payload ? markDeleted(reference) : reference,
         ),
-      };
+      });
   }
 }
