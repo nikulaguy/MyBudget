@@ -55,11 +55,30 @@ test('reste connecté après un rechargement, puis se déconnecte', async ({ pag
   await expect(page.getByRole('heading', { name: 'Bonjour Camille' })).toBeVisible();
   await page.getByRole('button', { name: 'Déconnexion' }).click();
   await expect(page.getByRole('button', { name: 'Se connecter' })).toBeVisible();
-  // La session est effacée une fois la réponse du serveur reçue, après l'affichage de la connexion.
-  await expect
-    .poll(() => page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })))
-    .not.toContain('refresh');
+  const stored = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
+  expect(stored).not.toMatch(/token|budget_user/);
   expect(server.data.get('h1')!.budgetReferences).toHaveLength(6);
+});
+
+test('se reconnecte sans attendre la réponse à la déconnexion', async ({ page, context }) => {
+  await signin(page);
+  await page.waitForTimeout(300);
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await context.route('**/auth/signout', async (route) => {
+    await released;
+    await route.fallback();
+  });
+  await page.getByRole('button', { name: 'Déconnexion' }).click();
+  await page.getByLabel('Email').fill('camille@example.com');
+  await page.getByLabel('Mot de passe', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Se connecter' }).click();
+  await expect(page.getByRole('heading', { name: 'Bonjour Camille' })).toBeVisible();
+  const answered = page.waitForResponse('**/auth/signout');
+  release();
+  await answered;
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Bonjour Camille' })).toBeVisible();
 });
 
 test('crée un compte vide avec les budgets d’exemple', async ({ page, server }) => {

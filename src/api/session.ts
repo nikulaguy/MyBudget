@@ -33,7 +33,11 @@ function expiryOf(token: string): number {
   return Date.now() + 60 * 60 * 1000;
 }
 
+let closings = 0;
+
 export const session = {
+  /** Change à chaque fermeture : une réponse reçue après coup ne doit pas rouvrir la session. */
+  closings: () => closings,
   accessToken: () => sessionStorage.getItem(ACCESS),
   userId: () => sessionStorage.getItem(USER_ID),
   expiresAt: () => Number(sessionStorage.getItem(EXPIRES_AT)) || 0,
@@ -57,6 +61,7 @@ export const session = {
   },
 
   clear() {
+    closings += 1;
     const userId = session.userId();
     for (const key of [ACCESS, REFRESH, USER_ID, EXPIRES_AT]) sessionStorage.removeItem(key);
     if (userId) {

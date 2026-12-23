@@ -103,8 +103,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       );
       if (!leaves) return;
     }
+    // La session locale se ferme avant l'affichage de l'écran de connexion.
+    void api.signout();
     store.close();
-    await api.signout();
   }, [store]);
 
   const value = useMemo(

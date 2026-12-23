@@ -1,5 +1,5 @@
 import type { BudgetData, User } from '@/domain/types';
-import { refreshSession, request } from './client';
+import { closeSession, refreshSession, request } from './client';
 import { ApiError } from './errors';
 import { session, type Tokens } from './session';
 
@@ -98,15 +98,7 @@ export async function getSession(): Promise<User | null> {
   }
 }
 
-export async function signout(): Promise<void> {
-  try {
-    await request('/auth/signout', { method: 'POST' });
-  } catch {
-    // La session locale est fermée même si le serveur ne répond pas.
-  } finally {
-    session.clear();
-  }
-}
+export const signout = closeSession;
 
 export async function deleteOwnAccount(): Promise<void> {
   await request('/account/delete', { method: 'DELETE' });
