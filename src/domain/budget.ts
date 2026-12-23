@@ -1,4 +1,4 @@
-import { shiftMonth } from './dates';
+import { shiftMonth, thisMonth } from './dates';
 import type {
   BudgetCategory,
   BudgetData,
@@ -112,8 +112,8 @@ export function trackedBase(
 /**
  * Montant initial correct d'un mois existant.
  *
- * Un mois garde le montant mensuel qu'il avait : changer un budget ne réécrit pas le passé. Seul un
- * report périmé est corrigé, et seulement si le montant mensuel du mois est connu.
+ * Un mois à venir suit toujours le montant actuel du budget. Le mois en cours et les mois passés
+ * gardent celui qu'ils avaient : seul un report périmé y est corrigé, si leur montant est connu.
  */
 export function correctInitialAmount(
   data: BudgetData,
@@ -122,12 +122,10 @@ export function correctInitialAmount(
 ): number {
   const initialAmount = storedInitialAmount(budget);
   const { month, baseAmount } = budget;
-  if (
-    baseAmount === undefined ||
-    Math.abs(initialAmount - expectedInitialAmount(data, reference, month)) <= 0.01
-  ) {
-    return initialAmount;
-  }
+  const current = expectedInitialAmount(data, reference, month);
+  if (Math.abs(initialAmount - current) <= 0.01) return initialAmount;
+  if (month > thisMonth()) return current;
+  if (baseAmount === undefined) return initialAmount;
   const expected = roundCents(baseAmount + carryoverInto(data, reference.id, month));
   return Math.abs(initialAmount - expected) <= 0.01 ? initialAmount : expected;
 }

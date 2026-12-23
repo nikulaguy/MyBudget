@@ -14,7 +14,7 @@ import {
   trackedBase,
 } from './budget';
 import { markReimbursementPaid } from './grouped';
-import { shiftMonth } from './dates';
+import { shiftMonth, thisMonth } from './dates';
 import type {
   AppState,
   BudgetCategory,
@@ -167,13 +167,8 @@ function setInitialAmount(
   };
 }
 
-/** Crée le mois s'il est absent, sinon corrige les reports périmés. */
-function initializeMonth(state: AppState, month: string): AppState {
-  const created = createMonth(state, month, (reference) =>
-    expectedInitialAmount(state, reference, month),
-  );
-  if (created !== state) return created;
-
+/** Corrige les montants d'un mois existant. */
+function correctMonth(state: AppState, month: string): AppState {
   let next = state;
   for (const reference of state.budgetReferences.filter(isActive)) {
     const budget = findMonthlyBudget(next.monthlyBudgets, reference.id, month);
@@ -187,6 +182,24 @@ function initializeMonth(state: AppState, month: string): AppState {
     next = setInitialAmount(next, budget, initialAmount, base);
   }
   return next;
+}
+
+/** Corrige les mois à venir jusqu'au mois demandé, dans l'ordre car chacun dépend du précédent. */
+function correctUpTo(state: AppState, month: string): AppState {
+  const future = new Set(
+    state.monthlyBudgets
+      .map((budget) => budget.month)
+      .filter((item) => item > thisMonth() && item < month),
+  );
+  return [...[...future].sort(), month].reduce(correctMonth, state);
+}
+
+/** Affiche un mois : le crée s'il est absent, sinon corrige ses montants. */
+function initializeMonth(state: AppState, month: string): AppState {
+  const corrected = correctUpTo(state, month);
+  return createMonth(corrected, month, (reference) =>
+    expectedInitialAmount(corrected, reference, month),
+  );
 }
 
 /** Applique un changement de budget ou de catégorie au mois affiché et aux suivants. */
@@ -283,17 +296,16 @@ export function reducer(state: AppState, action: Action): AppState {
 
     case 'NEXT_MONTH': {
       const month = shiftMonth(state.currentMonth, 1);
-      return createMonth({ ...state, currentMonth: month }, month, (reference) =>
-        expectedInitialAmount(state, reference, month),
-      );
+      return initializeMonth({ ...state, currentMonth: month }, month);
     }
 
     case 'PREV_MONTH': {
       // Un mois passé absent est créé sans report.
       const month = shiftMonth(state.currentMonth, -1);
-      return createMonth({ ...state, currentMonth: month }, month, (reference) =>
+      const created = createMonth({ ...state, currentMonth: month }, month, (reference) =>
         referenceAmount(state, reference),
       );
+      return correctUpTo(created, month);
     }
 
     case 'INITIALIZE_MONTHLY_BUDGETS':
