@@ -224,16 +224,6 @@ export function DataCard() {
               Exportez vos données dans un fichier, ou restaurez un fichier déjà exporté.
             </p>
           </div>
-          <div className="grid gap-3 sm:flex">
-            <Button variant="outline" size="touch" onClick={exportData}>
-              <Download aria-hidden="true" />
-              Exporter
-            </Button>
-            <Button variant="outline" size="touch" onClick={() => fileInput.current?.click()}>
-              <Upload aria-hidden="true" />
-              Importer
-            </Button>
-          </div>
           <input
             ref={fileInput}
             type="file"
@@ -246,6 +236,16 @@ export function DataCard() {
               if (file) void openFile(file);
             }}
           />
+          <div className="grid gap-3 sm:flex">
+            <Button variant="outline" size="touch" onClick={exportData}>
+              <Download aria-hidden="true" />
+              Exporter
+            </Button>
+            <Button variant="outline" size="touch" onClick={() => fileInput.current?.click()}>
+              <Upload aria-hidden="true" />
+              Importer
+            </Button>
+          </div>
         </section>
       </CardContent>
 
