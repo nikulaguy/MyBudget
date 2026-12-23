@@ -1,5 +1,4 @@
 import { CornerDownRight } from 'lucide-react';
-import type { AnnualAmounts } from '@/domain/annual';
 import type { BudgetCategory, BudgetReference } from '@/domain/types';
 import { BudgetCard } from './BudgetCard';
 
@@ -7,7 +6,7 @@ export interface BudgetEntry {
   reference: BudgetReference;
   currentAmount: number;
   /** Absent hors frais mensuels et annuels. */
-  annual?: AnnualAmounts;
+  annualRemaining?: number;
 }
 
 export interface CategoryGroup {

@@ -1,4 +1,5 @@
 import { addExpense, budgetCard, expect, goTo, signin, test } from './helpers';
+import { NEXT_MONTH } from './server';
 
 test('ajoute, modifie, déplace et supprime une dépense', async ({ page, server }) => {
   await signin(page);
@@ -32,11 +33,15 @@ test('ajoute, modifie, déplace et supprime une dépense', async ({ page, server
 
 test("affiche le reste de l'année des frais mensuels et annuels", async ({ page }) => {
   await signin(page);
-  await expect(budgetCard(page, 'Santé')).toContainText('720.00€ sur 720.00€');
+  await page.getByRole('button', { name: 'Mois suivant' }).click();
+  const monthsLeft = 12 - Number(NEXT_MONTH.slice(5));
+  const year = (monthBalance: number, amount: number) =>
+    `Reste sur l'année :${(monthBalance + monthsLeft * amount).toFixed(2)}€`;
+  await expect(budgetCard(page, 'Santé')).toContainText(year(60, 60));
   await addExpense(page, 'Santé', '7', 'Pharmacie');
   await expect(budgetCard(page, 'Santé')).toContainText('Reste :53.00€');
-  await expect(budgetCard(page, 'Santé')).toContainText('713.00€ sur 720.00€');
-  await expect(budgetCard(page, 'Vacances')).toContainText('2310.00€ sur 2400.00€');
+  await expect(budgetCard(page, 'Santé')).toContainText(year(53, 60));
+  await expect(budgetCard(page, 'Vacances')).toContainText(year(200, 200));
   await expect(budgetCard(page, 'Alimentation')).not.toContainText("Reste sur l'année");
 });
 
