@@ -1,0 +1,16 @@
+node_modules
+dist
+*.local
+.env
+.env.*
+!.env.example
+test-results
+playwright-report
+
+# Export d'origine et sauvegardes : contiennent des données personnelles
+codeMake/
+sauvegarde-supabase-*/
+correctif-supabase/
+supprimer-comptes.sql
+*.csv
+.DS_Store
