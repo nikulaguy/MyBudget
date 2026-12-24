@@ -22,7 +22,7 @@ test.beforeEach(({ server }) => {
 
 for (const width of [375, 1280]) {
   test(`suit les virements d'un livret, ${width} px`, async ({ page, server }) => {
-    // Janvier 2027 au plus tôt, premier mois suivi.
+    // Premier mois suivi.
     await page.clock.setSystemTime(new Date('2027-01-15T10:00:00Z'));
     await page.addInitScript(() => {
       if (!localStorage.getItem('mybudget_current_month'))

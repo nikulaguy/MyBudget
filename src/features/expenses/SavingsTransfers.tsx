@@ -86,7 +86,6 @@ export function TransferList({
                           },
                         });
                       }}
-                      className="size-5"
                     />
                     <span>
                       Virement fait
