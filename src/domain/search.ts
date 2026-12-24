@@ -12,6 +12,9 @@ const byDateDesc = (a: Expense, b: Expense) =>
 
 export const sortExpenses = (expenses: Expense[]) => [...expenses].sort(byDateDesc);
 
+export const sortEntries = (entries: ExpenseEntry[]) =>
+  [...entries].sort((a, b) => byDateDesc(a.expense, b.expense));
+
 export function expensesOfMonth(monthlyBudgets: MonthlyBudget[], month: string): ExpenseEntry[] {
   return monthlyBudgets
     .filter((budget) => budget.month === month)

@@ -9,6 +9,7 @@ import {
   isActive,
   propagateDelta,
   referenceAmount,
+  referenceType,
   roundCents,
   storedInitialAmount,
   trackedBase,
@@ -51,6 +52,15 @@ export type Action =
         budgetReferenceId: string;
         month: string;
         participantId: string;
+      };
+    }
+  | {
+      type: 'SET_TRANSFERRED';
+      payload: {
+        expenseId: string;
+        budgetReferenceId: string;
+        month: string;
+        isTransferred: boolean;
       };
     }
   | {
@@ -339,12 +349,23 @@ export function reducer(state: AppState, action: Action): AppState {
         deleteExpenses(expenses, [expense.id]),
       );
       if (removed === state) return state;
+      // Un virement ne vaut que pour le livret d'origine.
+      const typeOf = (id: string) =>
+        referenceType(
+          state.budgetCategories,
+          state.budgetReferences.find((item) => item.id === id),
+        );
+      const { transferredAmount, ...rest } = expense;
+      const moved =
+        transferredAmount !== undefined && typeOf(fromBudgetId) === typeOf(toBudgetId)
+          ? expense
+          : rest;
       return changeExpenses(
         removed,
         toBudgetId,
         month,
         (expenses) =>
-          putExpense(expenses, { ...expense, budgetReferenceId: toBudgetId, budgetMonth: month }),
+          putExpense(expenses, { ...moved, budgetReferenceId: toBudgetId, budgetMonth: month }),
         true,
       );
     }
@@ -362,6 +383,19 @@ export function reducer(state: AppState, action: Action): AppState {
         const expense = expenses[findExpenseIndex(expenses, expenseId)];
         if (!expense?.isGrouped) return expenses;
         return putExpense(expenses, markReimbursementPaid(expense, participantId, Date.now()));
+      });
+    }
+
+    case 'SET_TRANSFERRED': {
+      const { expenseId, budgetReferenceId, month, isTransferred } = action.payload;
+      return changeExpenses(state, budgetReferenceId, month, (expenses) => {
+        const expense = expenses[findExpenseIndex(expenses, expenseId)];
+        if (!expense || !isActive(expense)) return expenses;
+        const { transferredAmount: _, ...rest } = expense;
+        return putExpense(
+          expenses,
+          isTransferred ? { ...rest, transferredAmount: expense.amount } : rest,
+        );
       });
     }
 

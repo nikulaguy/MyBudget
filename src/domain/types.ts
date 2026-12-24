@@ -60,6 +60,8 @@ export interface Expense {
   remainingAmount?: number;
   groupedStatus?: 'en_cours' | 'remboursee';
   reimbursements?: Reimbursement[];
+  /** Montant déjà viré du livret vers le compte commun. */
+  transferredAmount?: number;
   lastModified?: number;
   deletedAt?: number;
 }

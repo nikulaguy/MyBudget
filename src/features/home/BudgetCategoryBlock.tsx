@@ -7,6 +7,8 @@ export interface BudgetEntry {
   currentAmount: number;
   /** Absent hors frais mensuels et annuels. */
   annualRemaining?: number;
+  /** Absent hors livrets. */
+  toTransfer?: number;
 }
 
 export interface CategoryGroup {

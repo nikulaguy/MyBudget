@@ -11,7 +11,7 @@ import type { BudgetEntry } from './BudgetCategoryBlock';
 export function BudgetCard({ entry, as }: { entry: BudgetEntry; as: 'h3' | 'h4' }) {
   const { dispatch } = useApp();
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const { reference, currentAmount, annualRemaining } = entry;
+  const { reference, currentAmount, annualRemaining, toTransfer } = entry;
   const listButtonId = `expenses-of-${reference.id}`;
 
   const showExpenses = () => {
@@ -60,6 +60,12 @@ export function BudgetCard({ entry, as }: { entry: BudgetEntry; as: 'h3' | 'h4' 
               <span className={annualRemaining >= 0 ? 'text-secondary-foreground' : 'text-red-700'}>
                 {formatAmount(annualRemaining)}
               </span>
+            </div>
+          )}
+          {toTransfer !== undefined && (
+            <div className="flex justify-between items-baseline bg-input-background p-3 text-sm">
+              <span className="text-muted-foreground">À virer :</span>
+              <span className="text-secondary-foreground">{formatAmount(toTransfer)}</span>
             </div>
           )}
         </CardContent>

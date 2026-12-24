@@ -11,6 +11,7 @@ import {
   Users,
   ArrowRight,
   ArrowLeft,
+  ArrowLeftRight,
 } from 'lucide-react';
 import { PageTitle, usePageEntry } from '@/app/navigation';
 import { Button } from '@/components/ui/button';
@@ -190,6 +191,17 @@ export function UserGuidePage({ onBack }: { onBack: () => void }) {
                   MyBudget détecte automatiquement les dépenses similaires (même montant dans le
                   mois de la dépense) et vous avertit avant d'ajouter une potentielle dépense en
                   double.
+                </p>
+              </div>
+              <div>
+                <div className="flex items-center space-x-2 mb-1">
+                  <ArrowLeftRight className="h-4 w-4 text-blue-600" />
+                  <h3 className="font-medium text-sm">Virements des livrets</h3>
+                </div>
+                <p className="text-sm text-muted-foreground ml-6">
+                  Une dépense d'une catégorie mensuelle ou annuelle est aussi déduite du budget lié
+                  à ces frais. Ouvrez la liste de ce budget pour cocher{' '}
+                  <strong>Virement fait</strong> et voir le total à virer vers le compte commun.
                 </p>
               </div>
               <div>

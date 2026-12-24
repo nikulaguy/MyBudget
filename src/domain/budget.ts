@@ -61,6 +61,15 @@ export function findCategory(
   return reference && categories.find((category) => category.id === reference.categoryId);
 }
 
+/** Type de la catégorie d'un budget, à défaut celui de la catégorie qui la contient. */
+export function referenceType(
+  categories: BudgetCategory[],
+  reference?: BudgetReference,
+): BudgetType | undefined {
+  const category = findCategory(categories, reference);
+  return category?.type ?? categories.find((item) => item.id === category?.parentId)?.type;
+}
+
 export function hasCarryover(
   data: Pick<BudgetData, 'budgetCategories' | 'budgetReferences'>,
   referenceId: string,
