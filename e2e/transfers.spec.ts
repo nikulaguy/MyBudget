@@ -22,7 +22,6 @@ test.beforeEach(({ server }) => {
 
 for (const width of [375, 1280]) {
   test(`suit les virements d'un livret, ${width} px`, async ({ page, server }) => {
-    // Premier mois suivi.
     await page.clock.setSystemTime(new Date('2027-01-15T10:00:00Z'));
     await page.addInitScript(() => {
       if (!localStorage.getItem('mybudget_current_month'))
@@ -34,6 +33,7 @@ for (const width of [375, 1280]) {
     await expect(card).toContainText('À virer :0.00€');
     const text = await card.getByText('Reste :').locator('..').innerText();
     const before = Number(/([\d.]+)€/.exec(text)![1]);
+    // Concert à trois et Hôtel, déjà enregistrés, ne comptent pas.
     await addExpense(page, 'Santé', '12.30', 'Pharmacie');
     await addExpense(page, 'Santé', '7', 'Dentiste');
     await expect(card).toContainText(`${(before - 19.3).toFixed(2)}€`);

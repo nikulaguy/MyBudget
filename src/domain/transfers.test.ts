@@ -1,9 +1,15 @@
 import { expect, it } from 'vitest';
-import { appState, category, expense, monthly, reference } from './fixtures';
+import { appState, category, expense as anyExpense, monthly, reference } from './fixtures';
 import { mergeData } from './merge';
 import { reducer } from './reducer';
 import { displayedAmounts, transferList } from './transfers';
 import type { AppState, Expense } from './types';
+
+const at = (time: string, id = 'x') => `exp-${Date.parse(time)}-${id}`;
+const key = (id: string) => at('2026-12-25T10:00:00Z', id);
+/** Dépense saisie après le début du suivi. */
+const expense = ({ id = 'x', ...over }: Partial<Expense> = {}) =>
+  anyExpense({ ...over, id: key(id) });
 
 const savings = reference({
   id: 'l1',
@@ -26,7 +32,7 @@ const state = (january: Expense[] = [], february: Expense[] = []) =>
       savings,
     ],
     monthlyBudgets: [
-      monthly('2026-12', 100, [expense({ id: 'ancien' })]),
+      monthly('2026-12', 100),
       monthly('2027-01', 100, january),
       monthly('2027-02', 100, february),
       monthly('2027-01', 200, [], 'l1'),
@@ -37,7 +43,7 @@ const amounts = (data: AppState, month = '2027-02') => displayedAmounts(data, sa
 const transfer = (data: AppState, expenseId: string, month: string, isTransferred = true) =>
   reducer(data, {
     type: 'SET_TRANSFERRED',
-    payload: { expenseId, budgetReferenceId: 'b1', month, isTransferred },
+    payload: { expenseId: key(expenseId), budgetReferenceId: 'b1', month, isTransferred },
   });
 
 it('déduit les dépenses du livret et les reporte au mois suivant', () => {
@@ -59,6 +65,17 @@ it('ignore ajouts, ajustements, dépenses supprimées et autres catégories', ()
   ]);
   data.monthlyBudgets.push(monthly('2027-01', 100, [expense({ id: '5' })], 'b3'));
   expect(transferList(data, savings, '2027-02')).toEqual({ entries: [], total: 0 });
+});
+
+it('ne suit que les dépenses saisies depuis le début du suivi, quelle que soit leur date', () => {
+  const january = '2027-01-03T00:00:00.000Z';
+  const old = anyExpense({ id: at('2026-12-23T14:00:00Z'), date: january, lastModified: 2e12 });
+  const recent = anyExpense({ id: at('2026-12-24T12:20:00Z'), date: '2026-12-01', amount: 7 });
+  expect(amounts(state([old, recent]), '2027-01')).toEqual({
+    initialAmount: 200,
+    currentAmount: 193,
+    toTransfer: 7,
+  });
 });
 
 it('le virement change le total à virer, pas les soldes', () => {

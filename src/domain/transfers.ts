@@ -18,8 +18,15 @@ import type { BudgetData, BudgetReference, Expense } from './types';
  * comptée deux fois.
  */
 
-/** Premier mois suivi. Les mois d'avant sont déjà soldés dans les budgets. */
-export const FIRST_TRACKED_MONTH = '2027-01';
+/** Début du suivi. Les virements des dépenses saisies avant sont déjà faits. */
+const TRACKING_START = Date.parse('2026-12-24T12:19:44Z');
+
+/**
+ * L'identifiant porte l'instant de saisie, dans cette app comme dans l'ancienne. La date de la
+ * dépense, elle, est choisie librement, et `lastModified` change à chaque modification.
+ */
+const isTracked = (expense: Expense) =>
+  Number(/^exp-(\d{13})-/.exec(expense.id)?.[1] ?? 0) >= TRACKING_START;
 
 /** Écritures d'ajustement, sans mouvement d'argent. */
 const isAdjustment = (expense: Expense) => /^\s*(raz\b|solde de départ)/i.test(expense.description);
@@ -35,7 +42,7 @@ export const amountToTransfer = (expense: Expense) =>
 const sumToTransfer = (entries: ExpenseEntry[]) =>
   roundCents(entries.reduce((sum, { expense }) => sum + amountToTransfer(expense), 0));
 
-/** Dépenses payées par ce livret, du premier mois suivi au mois donné. */
+/** Dépenses payées par ce livret depuis le début du suivi, jusqu'au mois donné. */
 export function savingsExpenses(
   data: BudgetData,
   savings: BudgetReference,
@@ -52,15 +59,16 @@ export function savingsExpenses(
       .map((item) => item.id),
   );
   return data.monthlyBudgets
-    .filter(
-      (budget) =>
-        sourceIds.has(budget.budgetReferenceId) &&
-        budget.month >= FIRST_TRACKED_MONTH &&
-        budget.month <= month,
-    )
+    .filter((budget) => sourceIds.has(budget.budgetReferenceId) && budget.month <= month)
     .flatMap((budget) =>
       activeOnly(budget.expenses)
-        .filter((expense) => !expense.isAddition && expense.amount > 0 && !isAdjustment(expense))
+        .filter(
+          (expense) =>
+            isTracked(expense) &&
+            !expense.isAddition &&
+            expense.amount > 0 &&
+            !isAdjustment(expense),
+        )
         .map((expense) => ({ expense, budgetId: budget.budgetReferenceId, month: budget.month })),
     );
 }
