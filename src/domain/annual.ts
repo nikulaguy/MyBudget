@@ -1,4 +1,4 @@
-import { balance, findCategory, findMonthlyBudget, referenceAmount, roundCents } from './budget';
+import { balance, findMonthlyBudget, referenceAmount, referenceType, roundCents } from './budget';
 import { thisMonth } from './dates';
 import type { BudgetData, BudgetReference } from './types';
 
@@ -12,9 +12,7 @@ export function annualRemaining(
   reference: BudgetReference,
   displayedMonth: string,
 ): number | undefined {
-  const category = findCategory(data.budgetCategories, reference);
-  const parent = data.budgetCategories.find((item) => item.id === category?.parentId);
-  const type = category?.type ?? parent?.type;
+  const type = referenceType(data.budgetCategories, reference);
   const amount = referenceAmount(data, reference);
   if ((type !== 'mensuel' && type !== 'annuel') || amount <= 0) return undefined;
 

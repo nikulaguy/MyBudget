@@ -7,12 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { activeOnly, findCategory, findMonthlyBudget, formatAmount } from '@/domain/budget';
 import { formatDate } from '@/domain/dates';
-import { matchesExpense, sortExpenses } from '@/domain/search';
+import { filterEntries, matchesExpense, sortExpenses } from '@/domain/search';
+import { isSavingsBudget } from '@/domain/transfers';
 import type { Expense } from '@/domain/types';
 import { AddExpenseDialog } from './AddExpenseDialog';
 import { AdditionBadge, AmountBadge, GroupedExpenseBadge } from './badges';
 import { DeleteDialog } from './DeleteDialog';
 import { EditExpenseDialog } from './EditExpenseDialog';
+import { TransferList, TransferTotal, useSavingsTransfers } from './SavingsTransfers';
 import { plural, ResultCount, SearchField } from './SearchField';
 
 export function ExpenseListPage() {
@@ -32,6 +34,10 @@ export function ExpenseListPage() {
   const expenses = sortExpenses(
     allExpenses.filter((expense) => matchesExpense(expense, query, [formatDate(expense.date)])),
   );
+
+  const isSavings = isSavingsBudget(reference);
+  const transfers = useSavingsTransfers(reference);
+  const transferEntries = filterEntries(state, transfers.entries, query, formatDate);
 
   const goBack = () => {
     returnFromDetail();
@@ -84,10 +90,36 @@ export function ExpenseListPage() {
           </Button>
         </div>
 
+        {isSavings && <TransferTotal total={transfers.total} count={transfers.pendingCount} />}
+
         <SearchField value={query} onChange={setQuery} />
-        <ResultCount query={query} count={expenses.length} />
+        <ResultCount query={query} count={expenses.length + transferEntries.length} />
+
+        {isSavings && (
+          <section aria-labelledby="transfers-title" className="space-y-3">
+            <h2 id="transfers-title" className="text-lg sm:text-xl font-medium">
+              Dépenses payées par ce livret
+            </h2>
+            {transferEntries.length === 0 ? (
+              <Card>
+                <CardContent className="py-12 text-center">
+                  <p className="text-muted-foreground">
+                    {query
+                      ? 'Aucune dépense ne correspond à votre recherche.'
+                      : 'Aucune dépense à virer ce mois-ci.'}
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              <TransferList entries={transferEntries} onToggle={transfers.remember} />
+            )}
+          </section>
+        )}
 
         <div className="space-y-3">
+          {isSavings && (
+            <h2 className="text-lg sm:text-xl font-medium">Mouvements saisis sur ce budget</h2>
+          )}
           {expenses.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center">

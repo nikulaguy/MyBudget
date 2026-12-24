@@ -7,8 +7,9 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { annualRemaining } from '@/domain/annual';
-import { activeOnly, createId, findMonthlyBudget, referenceAmount } from '@/domain/budget';
+import { activeOnly, createId } from '@/domain/budget';
 import { DEFAULT_CATEGORIES, EXAMPLE_BUDGETS } from '@/domain/defaults';
+import { displayedAmounts } from '@/domain/transfers';
 import { BudgetCategoryBlock, type BudgetEntry } from './BudgetCategoryBlock';
 
 export function HomePage() {
@@ -27,9 +28,7 @@ export function HomePage() {
       .filter((reference) => reference.categoryId === categoryId)
       .map((reference) => ({
         reference,
-        currentAmount:
-          findMonthlyBudget(state.monthlyBudgets, reference.id, state.currentMonth)
-            ?.currentAmount ?? referenceAmount(state, reference),
+        ...displayedAmounts(state, reference, state.currentMonth),
         annualRemaining: annualRemaining(state, reference, state.currentMonth),
       }));
 

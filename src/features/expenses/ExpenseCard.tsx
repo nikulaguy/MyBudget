@@ -14,19 +14,25 @@ export function ExpenseCard({
   descriptionClassName = '',
   onClick,
   children,
+  footer,
 }: {
   entry: ExpenseEntry;
   className?: string;
   descriptionClassName?: string;
   onClick?: () => void;
-  children: ReactNode;
+  children?: ReactNode;
+  /** Pied de carte, sous le contenu. */
+  footer?: ReactNode;
 }) {
   const { state } = useApp();
   const reference = state.budgetReferences.find((item) => item.id === budgetId);
   const category = findCategory(state.budgetCategories, reference);
 
   return (
-    <Card className={`hover:shadow-md transition-shadow ${className}`} onClick={onClick}>
+    <Card
+      className={`hover:shadow-md transition-shadow ${footer ? 'gap-0' : ''} ${className}`}
+      onClick={onClick}
+    >
       <CardContent className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 space-y-2 min-w-0">
@@ -57,6 +63,7 @@ export function ExpenseCard({
           {children}
         </div>
       </CardContent>
+      {footer}
     </Card>
   );
 }
