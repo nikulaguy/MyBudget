@@ -9,10 +9,10 @@ export const TYPE_LABELS: Record<BudgetType, string> = {
   epargne: 'Épargne',
 };
 
-/** Poches auxquelles un budget peut être lié. */
+/** Budgets qu'un livret peut financer, après le mot « budgets ». */
 export const LINKED_TYPE_LABELS: Record<BudgetType, string> = {
-  courant: 'Frais Fixes',
-  mensuel: 'Frais Mensuels',
-  annuel: 'Frais Annuels',
-  epargne: 'Épargne',
+  courant: 'courants',
+  mensuel: 'mensuels',
+  annuel: 'annuels',
+  epargne: "d'épargne",
 };

@@ -22,11 +22,9 @@ const TEXTS: BudgetFormTexts = {
   namePlaceholder: 'Nom du budget...',
   nameHelp: 'Donnez un nom descriptif à ce budget',
   category: 'Catégorie *',
+  linkedType: 'Budgets financés par ce livret *',
   amount: 'Montant de référence (€) *',
   amountHelp: 'Montant alloué mensuellement à ce budget',
-  linkedHelp: (label) =>
-    `Le montant initial sera automatiquement la somme de tous les budgets "${label}" au début de chaque mois. Le report de solde fonctionne normalement.`,
-  linkedAmountHelp: (label) => `Somme actuelle de tous les budgets "${label}"`,
 };
 
 export function AddBudgetReferenceDialog({

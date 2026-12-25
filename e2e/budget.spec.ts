@@ -139,11 +139,39 @@ test('gère les catégories et les budgets', async ({ page, server }) => {
   await page.getByLabel('Nom du budget *').fill('Provision');
   await page.getByLabel('Catégorie *').click();
   await page.getByRole('option', { name: 'Maison' }).click();
-  await page.getByLabel('Lié à une poche de budget').click();
-  await page.getByRole('option', { name: 'Frais Fixes' }).click();
-  await expect(page.getByLabel(/^Montant de référence/)).toHaveValue('500.00');
+  const amount = page.getByLabel(/^Montant/);
+  const isSavings = page.getByRole('switch', { name: 'Ce budget est un livret' });
+  await isSavings.click();
+  await expect(amount).toBeDisabled();
   await page.getByRole('button', { name: 'Ajouter le budget' }).click();
-  await expect(page.getByText('Lié à "Frais Fixes"')).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByLabel('Budgets financés par ce livret').click();
+  await page.getByRole('option', { name: 'Budgets courants' }).click();
+  await expect(amount).toHaveValue('500.00');
+  await page.getByRole('button', { name: 'Ajouter le budget' }).click();
+  await expect(page.getByText('Livret des budgets courants')).toBeVisible();
+
+  // Le lien reste après une autre modification, et peut être retiré puis remis.
+  const edit = page.getByRole('button', { name: 'Modifier Provision' });
+  const save = page.getByRole('button', { name: 'Enregistrer' });
+  await edit.click();
+  await expect(isSavings).toBeChecked();
+  await page.getByLabel('Nom du budget').fill('Provision commune');
+  await save.click();
+  await expect(page.getByRole('heading', { name: 'Provision commune' })).toBeVisible();
+  await expect(page.getByText('Livret des budgets courants')).toBeVisible();
+  await edit.click();
+  await isSavings.click();
+  await expect(amount).toBeEnabled();
+  await save.click();
+  await expect(page.getByText('Livret des budgets courants')).toBeHidden();
+  await edit.click();
+  await isSavings.click();
+  await page.getByLabel('Budgets financés par ce livret').click();
+  await page.getByRole('option', { name: 'Budgets mensuels' }).click();
+  await expect(page.getByText('Leurs dépenses sont aussi déduites du livret.')).toBeVisible();
+  await save.click();
+  await expect(page.getByText('Livret des budgets mensuels')).toBeVisible();
 
   await page.getByRole('button', { name: 'Supprimer la catégorie Frais Mensuels' }).click();
   const dialog = page.getByRole('alertdialog');

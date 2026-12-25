@@ -199,9 +199,11 @@ export function UserGuidePage({ onBack }: { onBack: () => void }) {
                   <h3 className="font-medium text-sm">Virements des livrets</h3>
                 </div>
                 <p className="text-sm text-muted-foreground ml-6">
-                  Une dépense d'une catégorie mensuelle ou annuelle est aussi déduite du budget lié
-                  à ces frais. Ouvrez la liste de ce budget pour cocher{' '}
-                  <strong>Virement fait</strong> et voir le total à virer vers le compte commun.
+                  Un livret met de côté l'argent d'autres budgets. Pour en déclarer un, activez{' '}
+                  <strong>Ce budget est un livret</strong> en ajoutant ou en modifiant un budget.
+                  Une dépense d'un budget mensuel ou annuel est aussi déduite du livret qui le
+                  finance. Ouvrez la liste du livret pour cocher <strong>Virement fait</strong> et
+                  voir le total à virer vers le compte commun.
                 </p>
               </div>
               <div>

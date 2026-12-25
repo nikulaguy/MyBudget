@@ -52,9 +52,7 @@ const EDIT_TEXTS: BudgetFormTexts = {
   name: 'Nom du budget',
   category: 'Catégorie',
   amount: 'Montant (€)',
-  linkedHelp: (label) =>
-    `Le montant initial de ce compte sera automatiquement égal à la somme de tous les budgets "${label}" au début de chaque mois. Le report de solde fonctionne normalement.`,
-  linkedAmountHelp: (label) => `Somme de tous les budgets "${label}"`,
+  linkedType: 'Budgets financés par ce livret',
 };
 
 function BudgetReferenceCard({
@@ -104,7 +102,7 @@ function BudgetReferenceCard({
           {budget.linkedBudgetType ? (
             <p className="text-xs text-muted-foreground flex items-center justify-center gap-1 mt-1">
               <Link2 className="h-3 w-3" />
-              Lié à "{LINKED_TYPE_LABELS[budget.linkedBudgetType]}"
+              Livret des budgets {LINKED_TYPE_LABELS[budget.linkedBudgetType]}
             </p>
           ) : (
             <p className="text-sm text-muted-foreground">par mois</p>
@@ -123,6 +121,7 @@ function EditBudgetForm({ budget, onClose }: { budget: BudgetReference; onClose:
     name: budget.name,
     amount: String(budget.amount),
     categoryId: budget.categoryId,
+    isSavings: !!budget.linkedBudgetType,
     linkedBudgetType: budget.linkedBudgetType ?? ('' as const),
   });
 
