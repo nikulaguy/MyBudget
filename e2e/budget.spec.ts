@@ -139,10 +139,21 @@ test('gère les catégories et les budgets', async ({ page, server }) => {
   await page.getByLabel('Nom du budget *').fill('Provision');
   await page.getByLabel('Catégorie *').click();
   await page.getByRole('option', { name: 'Maison' }).click();
-  await page.getByLabel('Lié à une poche de budget').click();
-  await page.getByRole('option', { name: 'Frais Fixes' }).click();
-  await expect(page.getByLabel(/^Montant de référence/)).toHaveValue('500.00');
+  await expect(page.getByLabel(/livret qui finance/)).toHaveCount(0);
+  await page.getByLabel(/^Montant de référence/).fill('0');
   await page.getByRole('button', { name: 'Ajouter le budget' }).click();
+
+  // Un livret se déclare en modifiant le budget, et garde son lien aux modifications suivantes.
+  await page.getByRole('button', { name: 'Modifier Provision' }).click();
+  await page.getByLabel('Ce budget est un livret qui finance :').click();
+  await page.getByRole('option', { name: 'Frais Fixes' }).click();
+  await expect(page.getByLabel(/^Montant/)).toHaveValue('500.00');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByText('Lié à "Frais Fixes"')).toBeVisible();
+  await page.getByRole('button', { name: 'Modifier Provision' }).click();
+  await page.getByLabel('Nom du budget').fill('Livret');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByRole('heading', { name: 'Livret' })).toBeVisible();
   await expect(page.getByText('Lié à "Frais Fixes"')).toBeVisible();
 
   await page.getByRole('button', { name: 'Supprimer la catégorie Frais Mensuels' }).click();

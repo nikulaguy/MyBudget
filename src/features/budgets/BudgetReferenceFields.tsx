@@ -38,8 +38,11 @@ export interface BudgetFormTexts {
   category: string;
   amount: string;
   amountHelp?: string;
-  linkedHelp: (label: string) => string;
-  linkedAmountHelp: (label: string) => string;
+  /** Choix de la poche financée. Absent à l'ajout : un livret se déclare en modifiant le budget. */
+  linked?: {
+    help: (label: string) => string;
+    amountHelp: (label: string) => string;
+  };
 }
 
 export function BudgetReferenceFields({
@@ -58,7 +61,7 @@ export function BudgetReferenceFields({
   const categories = activeOnly(state.budgetCategories);
   const linkedType = form.linkedBudgetType;
   const linkedLabel = linkedType && LINKED_TYPE_LABELS[linkedType];
-  const amountHelp = linkedLabel ? texts.linkedAmountHelp(linkedLabel) : texts.amountHelp;
+  const amountHelp = (linkedLabel && texts.linked?.amountHelp(linkedLabel)) || texts.amountHelp;
 
   return (
     <>
@@ -106,41 +109,43 @@ export function BudgetReferenceFields({
         </Select>
       </div>
 
-      <div className="space-y-2 min-w-0">
-        <Label htmlFor="budget-linked-type" className="flex items-center gap-1">
-          <Link2 className="h-4 w-4" />
-          Lié à une poche de budget
-        </Label>
-        <Select
-          value={linkedType || NOT_LINKED}
-          onValueChange={(value) =>
-            onChange({
-              ...form,
-              linkedBudgetType: value === NOT_LINKED ? '' : (value as BudgetType),
-            })
-          }
-        >
-          <SelectTrigger id="budget-linked-type" className={FIELD}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={NOT_LINKED}>Aucun : budget classique</SelectItem>
-            {BUDGET_TYPES.map((type) => (
-              <SelectItem key={type} value={type}>
-                <span className="flex items-center gap-2">
-                  <Link2 className="h-3 w-3" />
-                  {LINKED_TYPE_LABELS[type]}
-                </span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {linkedLabel && (
-          <p className="text-xs text-muted-foreground p-2 bg-muted rounded">
-            {texts.linkedHelp(linkedLabel)}
-          </p>
-        )}
-      </div>
+      {texts.linked && (
+        <div className="space-y-2 min-w-0">
+          <Label htmlFor="budget-linked-type" className="flex items-center gap-1">
+            <Link2 className="h-4 w-4" />
+            Ce budget est un livret qui finance :
+          </Label>
+          <Select
+            value={linkedType || NOT_LINKED}
+            onValueChange={(value) =>
+              onChange({
+                ...form,
+                linkedBudgetType: value === NOT_LINKED ? '' : (value as BudgetType),
+              })
+            }
+          >
+            <SelectTrigger id="budget-linked-type" className={FIELD}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NOT_LINKED}>Aucune poche : budget classique</SelectItem>
+              {BUDGET_TYPES.map((type) => (
+                <SelectItem key={type} value={type}>
+                  <span className="flex items-center gap-2">
+                    <Link2 className="h-3 w-3" />
+                    {LINKED_TYPE_LABELS[type]}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {linkedLabel && (
+            <p className="text-xs text-muted-foreground p-2 bg-muted rounded">
+              {texts.linked.help(linkedLabel)}
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="space-y-2">
         <Label htmlFor="budget-amount" className="flex items-center gap-2">

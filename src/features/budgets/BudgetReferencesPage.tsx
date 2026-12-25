@@ -52,9 +52,11 @@ const EDIT_TEXTS: BudgetFormTexts = {
   name: 'Nom du budget',
   category: 'Catégorie',
   amount: 'Montant (€)',
-  linkedHelp: (label) =>
-    `Le montant initial de ce compte sera automatiquement égal à la somme de tous les budgets "${label}" au début de chaque mois. Le report de solde fonctionne normalement.`,
-  linkedAmountHelp: (label) => `Somme de tous les budgets "${label}"`,
+  linked: {
+    help: (label) =>
+      `Le montant initial de ce compte sera automatiquement égal à la somme de tous les budgets "${label}" au début de chaque mois. Le report de solde fonctionne normalement.`,
+    amountHelp: (label) => `Somme de tous les budgets "${label}"`,
+  },
 };
 
 function BudgetReferenceCard({

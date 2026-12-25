@@ -202,6 +202,8 @@ export function UserGuidePage({ onBack }: { onBack: () => void }) {
                   Une dépense d'une catégorie mensuelle ou annuelle est aussi déduite du budget lié
                   à ces frais. Ouvrez la liste de ce budget pour cocher{' '}
                   <strong>Virement fait</strong> et voir le total à virer vers le compte commun.
+                  Pour déclarer un livret, créez le budget, puis modifiez-le et choisissez les frais
+                  qu'il finance.
                 </p>
               </div>
               <div>
