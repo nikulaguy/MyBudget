@@ -131,10 +131,7 @@ export function BudgetReferenceFields({
               <SelectItem value={NOT_LINKED}>Aucune poche : budget classique</SelectItem>
               {BUDGET_TYPES.map((type) => (
                 <SelectItem key={type} value={type}>
-                  <span className="flex items-center gap-2">
-                    <Link2 className="h-3 w-3" />
-                    {LINKED_TYPE_LABELS[type]}
-                  </span>
+                  {LINKED_TYPE_LABELS[type]}
                 </SelectItem>
               ))}
             </SelectContent>
