@@ -77,6 +77,13 @@ for (const viewport of SIZES) {
         await expectAccessible(page);
         await expectConsistentActions(page);
         await shot(action);
+        if (action === 'Ajouter un budget de référence') {
+          await page.getByRole('switch', { name: 'Ce budget est un livret' }).click();
+          await page.getByLabel('Budgets financés par ce livret').click();
+          await page.getByRole('option', { name: 'Budgets mensuels' }).click();
+          await expectAccessible(page);
+          await shot(`${action} livret`);
+        }
         await escape();
       }
 

@@ -31,7 +31,9 @@ const isTracked = (expense: Expense) =>
 /** Écritures d'ajustement, sans mouvement d'argent. */
 const isAdjustment = (expense: Expense) => /^\s*(raz\b|solde de départ)/i.test(expense.description);
 
-export const isSavingsBudget = (reference?: BudgetReference) =>
+export const isSavingsBudget = (
+  reference?: Pick<BudgetReference, 'linkedBudgetType' | 'deletedAt'>,
+) =>
   !reference?.deletedAt &&
   (reference?.linkedBudgetType === 'mensuel' || reference?.linkedBudgetType === 'annuel');
 

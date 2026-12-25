@@ -1,4 +1,4 @@
-import { Link2, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { useApp } from '@/app/AppContext';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,14 +12,15 @@ import {
 import { activeOnly, linkedAmount } from '@/domain/budget';
 import { BUDGET_TYPES, LINKED_TYPE_LABELS } from '@/domain/labels';
 import type { BudgetReference, BudgetType } from '@/domain/types';
+import { isSavingsBudget } from '@/domain/transfers';
 import { FIELD } from '@/features/expenses/fields';
-
-const NOT_LINKED = '_none';
+import { SwitchField } from './SwitchField';
 
 export interface BudgetForm {
   name: string;
   amount: string;
   categoryId: string;
+  isSavings: boolean;
   linkedBudgetType: BudgetType | '';
 }
 
@@ -27,6 +28,7 @@ export const EMPTY_BUDGET: BudgetForm = {
   name: '',
   amount: '',
   categoryId: '',
+  isSavings: false,
   linkedBudgetType: '',
 };
 
@@ -38,11 +40,7 @@ export interface BudgetFormTexts {
   category: string;
   amount: string;
   amountHelp?: string;
-  /** Choix de la poche financée. Absent à l'ajout : un livret se déclare en modifiant le budget. */
-  linked?: {
-    help: (label: string) => string;
-    amountHelp: (label: string) => string;
-  };
+  linkedType: string;
 }
 
 export function BudgetReferenceFields({
@@ -59,9 +57,8 @@ export function BudgetReferenceFields({
 }) {
   const { state } = useApp();
   const categories = activeOnly(state.budgetCategories);
-  const linkedType = form.linkedBudgetType;
-  const linkedLabel = linkedType && LINKED_TYPE_LABELS[linkedType];
-  const amountHelp = (linkedLabel && texts.linked?.amountHelp(linkedLabel)) || texts.amountHelp;
+  const { isSavings, linkedBudgetType: linkedType } = form;
+  const amountHelp = isSavings ? undefined : texts.amountHelp;
 
   return (
     <>
@@ -109,45 +106,54 @@ export function BudgetReferenceFields({
         </Select>
       </div>
 
-      {texts.linked && (
-        <div className="space-y-2 min-w-0">
-          <Label htmlFor="budget-linked-type" className="flex items-center gap-1">
-            <Link2 className="h-4 w-4" />
-            Ce budget est un livret qui finance :
-          </Label>
-          <Select
-            value={linkedType || NOT_LINKED}
-            onValueChange={(value) =>
-              onChange({
-                ...form,
-                linkedBudgetType: value === NOT_LINKED ? '' : (value as BudgetType),
-              })
-            }
-          >
-            <SelectTrigger id="budget-linked-type" className={FIELD}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={NOT_LINKED}>Aucune poche : budget classique</SelectItem>
-              {BUDGET_TYPES.map((type) => (
-                <SelectItem key={type} value={type}>
-                  {LINKED_TYPE_LABELS[type]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {linkedLabel && (
-            <p className="text-xs text-muted-foreground p-2 bg-muted rounded">
-              {texts.linked.help(linkedLabel)}
-            </p>
-          )}
-        </div>
-      )}
+      <SwitchField
+        id="budget-savings"
+        label="Ce budget est un livret"
+        help="Activez cette option si ce compte met de côté l'argent d'autres budgets, par exemple tous les budgets mensuels."
+        checked={isSavings}
+        onChange={(checked) => onChange({ ...form, isSavings: checked, linkedBudgetType: '' })}
+      >
+        {isSavings && (
+          <div className="space-y-2 min-w-0">
+            <Label htmlFor="budget-linked-type">{texts.linkedType}</Label>
+            <Select
+              value={linkedType}
+              onValueChange={(value) =>
+                onChange({ ...form, linkedBudgetType: value as BudgetType })
+              }
+              required
+            >
+              <SelectTrigger
+                id="budget-linked-type"
+                aria-describedby={linkedType ? 'budget-linked-type-help' : undefined}
+                className={FIELD}
+              >
+                <SelectValue placeholder="Sélectionner les budgets" />
+              </SelectTrigger>
+              <SelectContent>
+                {BUDGET_TYPES.map((type) => (
+                  <SelectItem key={type} value={type}>
+                    Budgets {LINKED_TYPE_LABELS[type]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {linkedType && (
+              <p id="budget-linked-type-help" className="text-sm text-muted-foreground">
+                Le montant du livret est la somme de tous les budgets{' '}
+                {LINKED_TYPE_LABELS[linkedType]}. Il suit leurs changements.
+                {isSavingsBudget({ linkedBudgetType: linkedType }) &&
+                  ' Leurs dépenses sont aussi déduites du livret.'}
+              </p>
+            )}
+          </div>
+        )}
+      </SwitchField>
 
       <div className="space-y-2">
-        <Label htmlFor="budget-amount" className="flex items-center gap-2">
+        <Label htmlFor="budget-amount" className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {texts.amount}
-          {linkedType && (
+          {isSavings && (
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
               <Lock className="h-3 w-3" /> Calculé automatiquement
             </span>
@@ -159,13 +165,19 @@ export function BudgetReferenceFields({
           inputMode="decimal"
           step="0.01"
           min="0"
-          value={linkedType ? linkedAmount(state, linkedType, budgetId).toFixed(2) : form.amount}
+          value={
+            linkedType
+              ? linkedAmount(state, linkedType, budgetId).toFixed(2)
+              : isSavings
+                ? ''
+                : form.amount
+          }
           onChange={(event) => onChange({ ...form, amount: event.target.value })}
           placeholder="0.00"
-          required={!linkedType}
-          disabled={!!linkedType}
+          required={!isSavings}
+          disabled={isSavings}
           aria-describedby={amountHelp ? 'budget-amount-help' : undefined}
-          className={`${FIELD} ${linkedType ? 'bg-muted cursor-not-allowed' : ''}`}
+          className={`${FIELD} ${isSavings ? 'bg-muted cursor-not-allowed' : ''}`}
         />
         {amountHelp && (
           <p id="budget-amount-help" className="text-xs text-muted-foreground">
@@ -181,9 +193,9 @@ export function BudgetReferenceFields({
 export function useBudgetFromForm() {
   const { state } = useApp();
   return (form: BudgetForm, base: Pick<BudgetReference, 'id'> & Partial<BudgetReference>) => {
-    const { linkedBudgetType, categoryId } = form;
+    const { isSavings, linkedBudgetType, categoryId } = form;
     const name = form.name.trim();
-    if (!name || !categoryId || (!linkedBudgetType && !form.amount)) return null;
+    if (!name || !categoryId || !(isSavings ? linkedBudgetType : form.amount)) return null;
     const budget: BudgetReference = {
       ...base,
       name,

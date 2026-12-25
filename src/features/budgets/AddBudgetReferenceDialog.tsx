@@ -22,6 +22,7 @@ const TEXTS: BudgetFormTexts = {
   namePlaceholder: 'Nom du budget...',
   nameHelp: 'Donnez un nom descriptif à ce budget',
   category: 'Catégorie *',
+  linkedType: 'Budgets financés par ce livret *',
   amount: 'Montant de référence (€) *',
   amountHelp: 'Montant alloué mensuellement à ce budget',
 };
