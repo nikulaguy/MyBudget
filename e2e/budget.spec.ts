@@ -1,4 +1,4 @@
-import { addExpense, budgetCard, expect, goTo, signin, test } from './helpers';
+import { addExpense, budgetCard, expect, expectAccessible, goTo, signin, test } from './helpers';
 import { NEXT_MONTH } from './server';
 
 test('ajoute, modifie, déplace et supprime une dépense', async ({ page, server }) => {
@@ -202,3 +202,36 @@ test('recherche une dépense et la modifie', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
 });
+
+for (const { choice, current, next } of [
+  { choice: /^Dès /, current: '110.00€', next: '170.00€' },
+  { choice: /^À partir /, current: '60.00€', next: '120.00€' },
+]) {
+  test(`choisit le début du report : ${choice.source}`, async ({ page, server }) => {
+    const data = server.data.get('h1')!;
+    data.monthlyBudgets!.find((item) => item.budgetReferenceId === 'b6')!.initialAmount = 50;
+    data.monthlyBudgets!.find((item) => item.budgetReferenceId === 'b6')!.currentAmount = 50;
+    await signin(page);
+    await page.getByRole('button', { name: 'Mois suivant' }).click();
+    await expect(budgetCard(page, 'Santé')).toContainText('Reste :60.00€');
+
+    await goTo(page, 'Budgets');
+    const edit = page.getByRole('button', { name: 'Modifier la catégorie Frais Mensuels' }).last();
+    await edit.click();
+    await expect(page.getByRole('radio')).toHaveCount(0);
+    await page.getByRole('switch', { name: 'Reporter les restes sur le mois suivant' }).click();
+    await expect(page.getByRole('radio', { name: /^À partir / })).toBeChecked();
+    await page.getByRole('radio', { name: choice }).click();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Enregistrer' }).click();
+
+    await edit.click();
+    await expect(page.getByRole('radio', { name: choice })).toBeChecked();
+    await page.keyboard.press('Escape');
+
+    await goTo(page, 'Accueil');
+    await expect(budgetCard(page, 'Santé')).toContainText(`Reste :${current}`);
+    await page.getByRole('button', { name: 'Mois suivant' }).click();
+    await expect(budgetCard(page, 'Santé')).toContainText(`Reste :${next}`);
+  });
+}

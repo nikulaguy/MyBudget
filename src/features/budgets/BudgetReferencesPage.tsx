@@ -25,7 +25,14 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { activeOnly, formatAmount, referenceAmount, roundCents } from '@/domain/budget';
+import {
+  activeOnly,
+  formatAmount,
+  receivesCarryover,
+  referenceAmount,
+  roundCents,
+} from '@/domain/budget';
+import { shiftMonth } from '@/domain/dates';
 import { LINKED_TYPE_LABELS } from '@/domain/labels';
 import { categoryTree } from '@/domain/reducer';
 import type { BudgetCategory, BudgetReference, BudgetType } from '@/domain/types';
@@ -37,6 +44,7 @@ import {
   useBudgetFromForm,
   type BudgetFormTexts,
 } from './BudgetReferenceFields';
+import { CarryoverStart } from './CarryoverStart';
 import { CarryoverSwitch } from './CarryoverSwitch';
 
 const TYPE_COLORS: Record<BudgetType, string> = {
@@ -161,16 +169,30 @@ function EditCategoryForm({
   category: BudgetCategory;
   onClose: () => void;
 }) {
-  const { dispatch } = useApp();
+  const { state, dispatch } = useApp();
+  const { currentMonth } = state;
+  const isCarried = receivesCarryover(category, currentMonth);
+  const savedStart = isCarried
+    ? currentMonth
+    : (category.allowCarryover && category.carryoverFrom) || shiftMonth(currentMonth, 1);
   const [name, setName] = useState(category.name);
   const [allowCarryover, setAllowCarryover] = useState(!!category.allowCarryover);
+  const [start, setStart] = useState(savedStart);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!name.trim()) return;
+    const isStartChanged = !category.allowCarryover || start !== savedStart;
+    const { carryoverFrom, ...rest } = category;
+    const from = isStartChanged ? start : carryoverFrom;
     dispatch({
       type: 'UPDATE_BUDGET_CATEGORY',
-      payload: { ...category, name: name.trim(), allowCarryover },
+      payload: {
+        ...rest,
+        name: name.trim(),
+        allowCarryover,
+        ...(allowCarryover && from && { carryoverFrom: from }),
+      },
     });
     toast.success('Catégorie modifiée: ' + name.trim());
     onClose();
@@ -189,7 +211,17 @@ function EditCategoryForm({
           className={FIELD}
         />
       </div>
-      <CarryoverSwitch checked={allowCarryover} onChange={setAllowCarryover} />
+      <CarryoverSwitch checked={allowCarryover} onChange={setAllowCarryover}>
+        {allowCarryover && (
+          <CarryoverStart
+            month={currentMonth}
+            isCarried={isCarried}
+            savedStart={savedStart}
+            value={start}
+            onChange={setStart}
+          />
+        )}
+      </CarryoverSwitch>
       <DialogFooter className="pt-4">
         <Button type="button" variant="outline" size="touch" onClick={onClose}>
           Annuler

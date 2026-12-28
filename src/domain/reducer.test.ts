@@ -301,6 +301,61 @@ describe("changement du montant d'un budget", () => {
     ]);
   });
 
+  describe('début du report', () => {
+    const start = (from?: string): Action => ({
+      type: 'UPDATE_BUDGET_CATEGORY',
+      payload: category({ allowCarryover: true, carryoverFrom: from }),
+    });
+    const initials = (state: AppState) => state.monthlyBudgets.map((item) => item.initialAmount);
+    const withoutCarryover = () =>
+      appState({
+        monthlyBudgets: [monthly('2026-01', 100, [expense()]), monthly('2026-02', 100)],
+        currentMonth: '2026-02',
+      });
+
+    it('cumule dès le mois affiché', () => {
+      const state = run(withoutCarryover(), start('2026-02'), show('2026-03'));
+      expect(initials(state)).toEqual([100, 190, 290]);
+    });
+
+    it('garde le mois affiché et cumule à partir du suivant', () => {
+      const state = run(withoutCarryover(), start('2026-03'), show('2026-03'), show('2026-04'));
+      expect(initials(state)).toEqual([100, 100, 200, 300]);
+      expect(initials(run(state, show('2026-02'), show('2026-03')))).toEqual([100, 100, 200, 300]);
+    });
+
+    it('recalcule un mois suivant déjà créé', () => {
+      const before = withoutCarryover();
+      before.monthlyBudgets.push(monthly('2026-03', 100));
+      expect(initials(run(before, start('2026-03')))).toEqual([100, 100, 200]);
+    });
+
+    it('répercute une dépense seulement à partir du début choisi', () => {
+      const state = run(withoutCarryover(), start('2026-03'), show('2026-03'));
+      const add = (month: string): Action => ({
+        type: 'ADD_EXPENSE',
+        payload: expense({ id: month, budgetMonth: month }),
+      });
+      expect(initials(run(state, add('2026-01')))).toEqual([100, 100, 200]);
+      expect(initials(run(state, add('2026-02')))).toEqual([100, 100, 190]);
+    });
+
+    it('retire le report du mois affiché sans réécrire les mois précédents', () => {
+      const carried = run(
+        appState({
+          budgetCategories: carryover,
+          monthlyBudgets: [monthly('2026-01', 100)],
+          currentMonth: '2026-03',
+        }),
+        show('2026-02'),
+        show('2026-03'),
+      );
+      const state = run(carried, start('2026-04'), show('2026-02'), show('2026-03'));
+      expect(initials(state)).toEqual([100, 200, 100]);
+      expect(diagnoseMonth(state, '2026-02')).toEqual([]);
+    });
+  });
+
   it("rattrape un report que l'ancienne app n'a pas répercuté", () => {
     const start = run({ ...threeMonths(), budgetCategories: carryover }, show('2026-02'));
     const stale = {

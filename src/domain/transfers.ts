@@ -1,5 +1,6 @@
 import {
   activeOnly,
+  findCategory,
   findMonthlyBudget,
   hasCarryover,
   referenceAmount,
@@ -104,10 +105,18 @@ export function displayedAmounts(
   const sum = (items: ExpenseEntry[]) =>
     items.reduce((total, { expense }) => total + expense.amount, 0);
   // Le solde enregistré ignore ces dépenses : celles des mois précédents pèsent sur le report.
-  const isCarried =
-    hasCarryover(data, reference.id) &&
-    !!findMonthlyBudget(data.monthlyBudgets, reference.id, shiftMonth(month, -1));
-  const before = isCarried ? sum(entries.filter((entry) => entry.month < month)) : 0;
+  const category = findCategory(data.budgetCategories, reference);
+  const start = category?.allowCarryover ? category.carryoverFrom : undefined;
+  const isBeforeStart = !!start && month < start;
+  // Un mois antérieur au début choisi garde le report qu'il avait déjà reçu.
+  const isCarried = isBeforeStart
+    ? monthly?.baseAmount !== undefined
+    : hasCarryover(data, reference.id, month) &&
+      !!findMonthlyBudget(data.monthlyBudgets, reference.id, shiftMonth(month, -1));
+  const firstCarried = start && !isBeforeStart ? shiftMonth(start, -1) : '';
+  const before = isCarried
+    ? sum(entries.filter((entry) => entry.month >= firstCarried && entry.month < month))
+    : 0;
   const during = sum(entries.filter((entry) => entry.month === month));
   return {
     initialAmount: roundCents(initialAmount - before),

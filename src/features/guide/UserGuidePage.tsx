@@ -123,7 +123,7 @@ export function UserGuidePage({ onBack }: { onBack: () => void }) {
                   <li>• Ajoutez des budgets avec un montant de référence mensuel</li>
                   <li>
                     • <strong>Option de report</strong> : Activez ou non le report du solde restant
-                    d'un mois à l'autre
+                    d'un mois à l'autre, dès le mois affiché ou à partir du mois suivant
                   </li>
                   <li>• Modifiez ou supprimez vos budgets et catégories</li>
                   <li>• Les budgets s'affichent organisés par catégories</li>

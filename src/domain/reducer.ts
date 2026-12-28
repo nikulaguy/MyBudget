@@ -220,10 +220,6 @@ function applyAmounts(before: AppState, after: AppState): AppState {
     if (!previous) continue;
     const oldAmount = referenceAmount(before, previous);
     const amount = referenceAmount(after, reference);
-    const carryover = hasCarryover(after, reference.id);
-    const isCarryoverChanged = carryover !== hasCarryover(before, reference.id);
-    if (amount === oldAmount && !isCarryoverChanged) continue;
-
     const months = after.monthlyBudgets
       .filter(
         (budget) => budget.budgetReferenceId === reference.id && budget.month >= after.currentMonth,
@@ -231,6 +227,9 @@ function applyAmounts(before: AppState, after: AppState): AppState {
       .map((budget) => budget.month)
       .sort();
     for (const month of months) {
+      const carryover = hasCarryover(after, reference.id, month);
+      const isCarryoverChanged = carryover !== hasCarryover(before, reference.id, month);
+      if (amount === oldAmount && !isCarryoverChanged) continue;
       const budget = findMonthlyBudget(next.monthlyBudgets, reference.id, month)!;
       const initialAmount =
         isCarryoverChanged || !carryover
