@@ -1,6 +1,11 @@
+import type { ReactNode } from 'react';
 import { SwitchField } from './SwitchField';
 
-export function CarryoverSwitch(props: { checked: boolean; onChange: (checked: boolean) => void }) {
+export function CarryoverSwitch(props: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  children?: ReactNode;
+}) {
   return (
     <SwitchField
       id="allow-carryover"

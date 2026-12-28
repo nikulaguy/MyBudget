@@ -97,7 +97,7 @@ function mergeMonthlyBudgets(
     local.monthlyBudgets,
     server.monthlyBudgets,
     (localBudget, serverBudget, baseBudget) => {
-      const carryover = hasCarryover(merged, serverBudget.budgetReferenceId);
+      const carryover = hasCarryover(merged, serverBudget.budgetReferenceId, serverBudget.month);
       const localOwn = ownAmount(localBudget, local.monthlyBudgets, carryover);
       const serverOwn = ownAmount(serverBudget, server.monthlyBudgets, carryover);
       const baseOwn = baseBudget && ownAmount(baseBudget, base.monthlyBudgets, carryover);
@@ -123,7 +123,7 @@ function mergeMonthlyBudgets(
   const ordered = [...result].sort((a, b) => a.month.localeCompare(b.month));
   for (const budget of ordered) {
     const position = positions.get(budget.id)!;
-    const carryover = hasCarryover(merged, budget.budgetReferenceId);
+    const carryover = hasCarryover(merged, budget.budgetReferenceId, budget.month);
     const source = server.monthlyBudgets.includes(budget)
       ? server.monthlyBudgets
       : local.monthlyBudgets;

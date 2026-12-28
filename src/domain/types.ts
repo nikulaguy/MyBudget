@@ -18,6 +18,8 @@ export interface BudgetCategory {
   isDefault?: boolean;
   color?: string;
   allowCarryover?: boolean;
+  /** Premier mois (AAAA-MM) qui reçoit un report. Absent : tous les mois. */
+  carryoverFrom?: string;
   lastModified?: number;
   deletedAt?: number;
 }

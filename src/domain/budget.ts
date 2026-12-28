@@ -70,12 +70,17 @@ export function referenceType(
   return category?.type ?? categories.find((item) => item.id === category?.parentId)?.type;
 }
 
+/** Vrai si les budgets de la catégorie reçoivent, ce mois là, le reste du mois précédent. */
+export const receivesCarryover = (category: BudgetCategory | undefined, month: string): boolean =>
+  !!category?.allowCarryover && month >= (category.carryoverFrom ?? '');
+
 export function hasCarryover(
   data: Pick<BudgetData, 'budgetCategories' | 'budgetReferences'>,
   referenceId: string,
+  month: string,
 ): boolean {
   const reference = data.budgetReferences.find((item) => item.id === referenceId);
-  return !!findCategory(data.budgetCategories, reference)?.allowCarryover;
+  return receivesCarryover(findCategory(data.budgetCategories, reference), month);
 }
 
 export function findMonthlyBudget(
@@ -90,7 +95,7 @@ export function findMonthlyBudget(
 
 /** Report attendu depuis le mois précédent. Zéro si le report est inactif ou le mois absent. */
 export function carryoverInto(data: BudgetData, referenceId: string, month: string): number {
-  if (!hasCarryover(data, referenceId)) return 0;
+  if (!hasCarryover(data, referenceId, month)) return 0;
   const previous = findMonthlyBudget(data.monthlyBudgets, referenceId, shiftMonth(month, -1));
   return previous?.currentAmount ?? 0;
 }
@@ -113,7 +118,7 @@ export function trackedBase(
   month: string,
 ): Pick<MonthlyBudget, 'baseAmount'> {
   const isLinkedToPrevious =
-    hasCarryover(data, reference.id) &&
+    hasCarryover(data, reference.id, month) &&
     !!findMonthlyBudget(data.monthlyBudgets, reference.id, shiftMonth(month, -1));
   return isLinkedToPrevious ? { baseAmount: referenceAmount(data, reference) } : {};
 }
@@ -135,6 +140,9 @@ export function correctInitialAmount(
   if (Math.abs(initialAmount - current) <= 0.01) return initialAmount;
   if (month > thisMonth()) return current;
   if (baseAmount === undefined) return initialAmount;
+  // Choisir le premier mois du report ne réécrit pas les mois qui le précèdent.
+  const category = findCategory(data.budgetCategories, reference);
+  if (category?.allowCarryover && !receivesCarryover(category, month)) return initialAmount;
   const expected = roundCents(baseAmount + carryoverInto(data, reference.id, month));
   return Math.abs(initialAmount - expected) <= 0.01 ? initialAmount : expected;
 }
@@ -154,17 +162,20 @@ export function createMonthlyBudget(
   };
 }
 
-/** Répercute un écart de solde sur les mois suivants, jusqu'au premier mois absent. */
+/** Répercute un écart de solde sur les mois suivants, jusqu'au premier mois absent ou sans report. */
 export function propagateDelta(
   data: BudgetData,
   referenceId: string,
   fromMonth: string,
   delta: number,
 ): MonthlyBudget[] {
-  if (roundCents(delta) === 0 || !hasCarryover(data, referenceId)) return data.monthlyBudgets;
+  if (roundCents(delta) === 0) return data.monthlyBudgets;
   const months = new Set<string>();
   let month = shiftMonth(fromMonth, 1);
-  while (findMonthlyBudget(data.monthlyBudgets, referenceId, month)) {
+  while (
+    hasCarryover(data, referenceId, month) &&
+    findMonthlyBudget(data.monthlyBudgets, referenceId, month)
+  ) {
     months.add(month);
     month = shiftMonth(month, 1);
   }

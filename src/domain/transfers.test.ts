@@ -56,6 +56,14 @@ it('déduit les dépenses du livret et les reporte au mois suivant', () => {
   expect(amounts(data)).toEqual({ initialAmount: 340, currentAmount: 325, toTransfer: 75 });
 });
 
+it('ne déduit que les dépenses des mois reportés selon le début du report', () => {
+  const data = state([expense({ id: 'x', amount: 60 })], [expense({ id: 'y', amount: 15 })]);
+  data.budgetCategories[2].carryoverFrom = '2027-02';
+  data.monthlyBudgets[0].expenses = [expense({ id: 'z', amount: 30 })];
+  expect(amounts(data, '2027-01')).toMatchObject({ initialAmount: 200, currentAmount: 140 });
+  expect(amounts(data)).toMatchObject({ initialAmount: 340, currentAmount: 325 });
+});
+
 it('ignore ajouts, ajustements, dépenses supprimées et autres catégories', () => {
   const data = state([
     expense({ id: '1', isAddition: true }),
