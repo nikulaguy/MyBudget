@@ -65,8 +65,39 @@ test('reste connecté après un rechargement, puis se déconnecte', async ({ pag
   await page.getByRole('button', { name: 'Déconnexion' }).click();
   await expect(page.getByRole('button', { name: 'Se connecter' })).toBeVisible();
   const stored = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
-  expect(stored).not.toMatch(/token|budget_user/);
+  expect(stored).not.toMatch(/token|budget_user|remembered/);
   expect(server.data.get('h1')!.budgetReferences).toHaveLength(6);
+});
+
+test('reste connecté après la fermeture de l’app', async ({ page, context }) => {
+  await signin(page);
+  await page.close();
+  const reopened = await context.newPage();
+  await reopened.goto('/');
+  await expect(reopened.getByRole('heading', { name: 'Bonjour Camille' })).toBeVisible();
+  await expect(budgetCard(reopened, 'Santé')).toBeVisible();
+  await reopened.getByRole('button', { name: 'Déconnexion' }).click();
+  await expect(reopened.getByRole('button', { name: 'Se connecter' })).toBeVisible();
+  await reopened.close();
+  const afterSignout = await context.newPage();
+  await afterSignout.goto('/');
+  await expect(afterSignout.getByRole('button', { name: 'Se connecter' })).toBeVisible();
+});
+
+test('rouvre l’app hors ligne puis charge les données au retour du réseau', async ({
+  page,
+  context,
+  server,
+}) => {
+  await signin(page);
+  await page.close();
+  server.isOffline = true;
+  const reopened = await context.newPage();
+  await reopened.goto('/');
+  await expect(reopened.getByText('Impossible de charger les données.')).toBeVisible();
+  server.isOffline = false;
+  await reopened.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(budgetCard(reopened, 'Santé')).toBeVisible({ timeout: 10_000 });
 });
 
 test('se reconnecte sans attendre la réponse à la déconnexion', async ({ page, context }) => {

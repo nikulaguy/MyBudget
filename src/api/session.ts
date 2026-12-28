@@ -5,6 +5,8 @@ const ACCESS = 'access_token';
 const REFRESH = 'refresh_token';
 const USER_ID = 'user_id';
 const EXPIRES_AT = 'access_token_expires_at';
+/** Compte à rouvrir au prochain lancement. Effacé à la déconnexion. */
+const REMEMBERED = 'remembered_user_id';
 const refreshKey = (userId: string) => `refresh_token_${userId}`;
 const userKey = (userId: string) => `budget_user_${userId}`;
 
@@ -42,14 +44,29 @@ export const session = {
   userId: () => sessionStorage.getItem(USER_ID),
   expiresAt: () => Number(sessionStorage.getItem(EXPIRES_AT)) || 0,
 
-  /** Jetons à essayer. Un autre onglet peut avoir renouvelé celui de cet onglet. */
+  /**
+   * Jetons à essayer. Le stockage local d'abord : il a le plus récent, tous onglets confondus.
+   * Présenter un jeton déjà renouvelé peut faire révoquer toute la session par Supabase.
+   */
   refreshTokens(): string[] {
     const userId = session.userId();
     const candidates = [
-      sessionStorage.getItem(REFRESH),
       userId && localStorage.getItem(refreshKey(userId)),
+      sessionStorage.getItem(REFRESH),
     ];
     return [...new Set(candidates.filter((token): token is string => !!token))];
+  },
+
+  /** À la connexion seulement : un renouvellement tardif ne doit pas annuler une déconnexion. */
+  remember(userId: string) {
+    setLocal(REMEMBERED, userId);
+  },
+
+  /** Reprend le compte de la dernière connexion si l'app a été fermée. */
+  restore(): string | null {
+    const userId = session.userId() ?? localStorage.getItem(REMEMBERED);
+    if (userId) sessionStorage.setItem(USER_ID, userId);
+    return userId;
   },
 
   save(tokens: Tokens, userId: string) {
@@ -67,6 +84,7 @@ export const session = {
     if (userId) {
       localStorage.removeItem(refreshKey(userId));
       localStorage.removeItem(userKey(userId));
+      if (localStorage.getItem(REMEMBERED) === userId) localStorage.removeItem(REMEMBERED);
     }
   },
 

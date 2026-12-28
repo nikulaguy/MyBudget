@@ -31,6 +31,7 @@ function openSession({ user, session: tokens }: AuthResult): User | null {
   if (!user || !tokens?.access_token) return null;
   session.save(tokens, user.id);
   session.saveUser(user);
+  session.remember(user.id);
   return user;
 }
 
@@ -75,7 +76,7 @@ export async function signup(form: {
 
 /** Compte de la session en cours, ou `null` s'il faut se connecter. */
 export async function getSession(): Promise<User | null> {
-  if (!session.userId()) return null;
+  if (!session.restore()) return null;
   try {
     // Un jeton invalide donne `user: null` avec un statut 200.
     let { user } = await request<{ user: User | null }>('/auth/session');
