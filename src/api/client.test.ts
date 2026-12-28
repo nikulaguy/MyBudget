@@ -52,3 +52,29 @@ it("garde le message d'un refus 401 sans renouveler la session", async () => {
   });
   expect(urls).toHaveLength(1);
 });
+
+it("présente d'abord le jeton renouvelé par un autre onglet", async () => {
+  const sent: string[] = [];
+  vi.stubGlobal('fetch', (_: string, init: RequestInit) => {
+    sent.push(JSON.parse(init.body as string).refresh_token);
+    return Promise.resolve(Response.json({ session: tokens('suivant') }));
+  });
+  session.save(tokens('ancien'), 'u1');
+  localStorage.setItem('refresh_token_u1', 'r-autre-onglet');
+  await refreshSession();
+  expect(sent).toEqual(['r-autre-onglet']);
+});
+
+it('ne rouvre pas un compte déconnecté, même si un autre onglet renouvelle ses jetons', () => {
+  session.save(tokens('un'), 'u1');
+  session.remember('u1');
+  const otherTab = sessionStorage;
+  vi.stubGlobal('sessionStorage', memoryStorage());
+  expect(session.restore()).toBe('u1');
+  session.clear();
+
+  vi.stubGlobal('sessionStorage', otherTab);
+  session.save(tokens('deux'), 'u1');
+  vi.stubGlobal('sessionStorage', memoryStorage());
+  expect(session.restore()).toBeNull();
+});
