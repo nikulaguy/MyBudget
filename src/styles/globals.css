@@ -240,6 +240,8 @@
 
 html {
   font-size: var(--font-size);
+  /* Le rebond de fin de page entraîne les éléments fixes sur iOS. */
+  overscroll-behavior-y: none;
 }
 
 /* Optimisations spécifiques pour mobile */

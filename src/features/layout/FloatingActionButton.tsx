@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from 'react';
+import { useRef, useState, type ComponentType } from 'react';
 import { Bookmark, Plus, Receipt, Tag, Users, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,6 +11,7 @@ import { AddBudgetReferenceDialog } from '@/features/budgets/AddBudgetReferenceD
 import { AddCategoryDialog } from '@/features/budgets/AddCategoryDialog';
 import { AddExpenseDialog } from '@/features/expenses/AddExpenseDialog';
 import { AddGroupedExpenseDialog } from '@/features/expenses/AddGroupedExpenseDialog';
+import { useViewportAnchor } from './useViewportAnchor';
 
 const ACTIONS: {
   label: string;
@@ -25,10 +26,15 @@ const ACTIONS: {
 
 export function FloatingActionButton() {
   const [openAction, setOpenAction] = useState<string | null>(null);
+  const anchorRef = useRef<HTMLDivElement>(null);
+  useViewportAnchor(anchorRef);
 
   return (
     <>
-      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
+      <div
+        ref={anchorRef}
+        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))] sm:right-6 z-40"
+      >
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
