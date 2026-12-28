@@ -63,7 +63,7 @@ function ConnectedApp() {
   return (
     <div className="min-h-screen bg-page-background flex flex-col">
       {!isFullPage && <Header currentPage={page} onNavigate={navigate} />}
-      <main className="flex-1 pb-16 sm:pb-20">
+      <main className="flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-[calc(5rem+env(safe-area-inset-bottom))]">
         {!isLoaded && page !== 'guide' ? (
           <Loader className="min-h-[60vh]" />
         ) : isDetail ? (
