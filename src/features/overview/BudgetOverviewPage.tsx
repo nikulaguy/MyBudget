@@ -13,7 +13,7 @@ import {
 import { BUDGET_TYPES, TYPE_LABELS } from '@/domain/labels';
 import { categoryTree } from '@/domain/reducer';
 import { expensesOfMonth } from '@/domain/search';
-import { displayedAmounts, savingsExpenses } from '@/domain/transfers';
+import { displayedAmounts, savingsMovements } from '@/domain/transfers';
 import { BudgetGauge } from './BudgetGauge';
 
 export function BudgetOverviewPage() {
@@ -34,7 +34,7 @@ export function BudgetOverviewPage() {
           ...displayedAmounts(state, reference, state.currentMonth),
           hasExpenses:
             activeOnly(monthly?.expenses ?? []).length > 0 ||
-            savingsExpenses(state, reference, state.currentMonth).length > 0,
+            savingsMovements(state, reference, state.currentMonth).length > 0,
         };
       });
     return {

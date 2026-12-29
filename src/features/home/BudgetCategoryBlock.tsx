@@ -9,6 +9,8 @@ export interface BudgetEntry {
   annualRemaining?: number;
   /** Absent hors livrets. */
   toTransfer?: number;
+  /** Absent hors livrets. */
+  toDeposit?: number;
 }
 
 export interface CategoryGroup {

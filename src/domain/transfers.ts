@@ -1,5 +1,6 @@
 import {
   activeOnly,
+  expenseImpact,
   findCategory,
   findMonthlyBudget,
   hasCarryover,
@@ -12,22 +13,27 @@ import { sortEntries, type ExpenseEntry } from './search';
 import type { BudgetData, BudgetReference, Expense } from './types';
 
 /**
- * Virements des livrets vers le compte commun.
+ * Virements entre les livrets et le compte commun.
  *
  * Un budget lié aux frais mensuels ou annuels représente un livret. Une dépense de ces catégories
  * n'est écrite qu'une fois, dans son budget. Elle est déduite du livret par calcul, donc jamais
- * comptée deux fois.
+ * comptée deux fois. Un ajout d'argent suit la règle inverse : il augmente le livret, et son
+ * virement part du compte commun.
  */
 
 /** Début du suivi. Les virements des dépenses saisies avant sont déjà faits. */
 const TRACKING_START = Date.parse('2026-12-24T12:19:44Z');
+
+/** Les ajouts sont suivis depuis plus tard. Les précédents ont pu être reportés à la main. */
+const ADDITION_TRACKING_START = Date.parse('2026-12-29T09:12:26Z');
 
 /**
  * L'identifiant porte l'instant de saisie, dans cette app comme dans l'ancienne. La date de la
  * dépense, elle, est choisie librement, et `lastModified` change à chaque modification.
  */
 const isTracked = (expense: Expense) =>
-  Number(/^exp-(\d{13})-/.exec(expense.id)?.[1] ?? 0) >= TRACKING_START;
+  Number(/^exp-(\d{13})-/.exec(expense.id)?.[1] ?? 0) >=
+  (expense.isAddition ? ADDITION_TRACKING_START : TRACKING_START);
 
 /** Écritures d'ajustement, sans mouvement d'argent. */
 const isAdjustment = (expense: Expense) => /^\s*(raz\b|solde de départ)/i.test(expense.description);
@@ -42,11 +48,19 @@ export const isSavingsBudget = (
 export const amountToTransfer = (expense: Expense) =>
   Math.max(0, roundCents(expense.amount - (expense.transferredAmount ?? 0)));
 
-const sumToTransfer = (entries: ExpenseEntry[]) =>
-  roundCents(entries.reduce((sum, { expense }) => sum + amountToTransfer(expense), 0));
+/** Totaux à virer, séparés par sens : ce sont des virements distincts. */
+function pendingTotals(entries: ExpenseEntry[]) {
+  const sum = (isAddition: boolean) =>
+    roundCents(
+      entries
+        .filter(({ expense }) => !!expense.isAddition === isAddition)
+        .reduce((total, { expense }) => total + amountToTransfer(expense), 0),
+    );
+  return { toTransfer: sum(false), toDeposit: sum(true) };
+}
 
-/** Dépenses payées par ce livret depuis le début du suivi, jusqu'au mois donné. */
-export function savingsExpenses(
+/** Dépenses payées par ce livret et ajouts à y verser, depuis le début du suivi, jusqu'au mois donné. */
+export function savingsMovements(
   data: BudgetData,
   savings: BudgetReference,
   month: string,
@@ -65,21 +79,15 @@ export function savingsExpenses(
     .filter((budget) => sourceIds.has(budget.budgetReferenceId) && budget.month <= month)
     .flatMap((budget) =>
       activeOnly(budget.expenses)
-        .filter(
-          (expense) =>
-            isTracked(expense) &&
-            !expense.isAddition &&
-            expense.amount > 0 &&
-            !isAdjustment(expense),
-        )
+        .filter((expense) => isTracked(expense) && expense.amount > 0 && !isAdjustment(expense))
         .map((expense) => ({ expense, budgetId: budget.budgetReferenceId, month: budget.month })),
     );
 }
 
-/** Dépenses payées par ce livret, les plus récentes d'abord, et total encore à virer. */
+/** Mouvements de ce livret, les plus récents d'abord, et totaux encore à virer. */
 export function transferList(data: BudgetData, savings: BudgetReference, month: string) {
-  const all = savingsExpenses(data, savings, month);
-  return { entries: sortEntries(all), total: sumToTransfer(all) };
+  const all = savingsMovements(data, savings, month);
+  return { entries: sortEntries(all), ...pendingTotals(all) };
 }
 
 export interface DisplayedAmounts {
@@ -87,9 +95,11 @@ export interface DisplayedAmounts {
   currentAmount: number;
   /** Total à virer vers le compte commun. Absent si le budget n'est pas un livret. */
   toTransfer?: number;
+  /** Total à virer du compte commun vers le livret. Absent si le budget n'est pas un livret. */
+  toDeposit?: number;
 }
 
-/** Montants affichés d'un budget. Un livret est diminué des dépenses qu'il paie. */
+/** Montants affichés d'un budget. Un livret suit les dépenses et ajouts de ses budgets. */
 export function displayedAmounts(
   data: BudgetData,
   reference: BudgetReference,
@@ -101,10 +111,10 @@ export function displayedAmounts(
   const currentAmount = monthly?.currentAmount ?? amount;
   if (!isSavingsBudget(reference)) return { initialAmount, currentAmount };
 
-  const entries = savingsExpenses(data, reference, month);
+  const entries = savingsMovements(data, reference, month);
   const sum = (items: ExpenseEntry[]) =>
-    items.reduce((total, { expense }) => total + expense.amount, 0);
-  // Le solde enregistré ignore ces dépenses : celles des mois précédents pèsent sur le report.
+    items.reduce((total, { expense }) => total + expenseImpact(expense), 0);
+  // Le solde enregistré ignore ces mouvements : ceux des mois précédents pèsent sur le report.
   const category = findCategory(data.budgetCategories, reference);
   const start = category?.allowCarryover ? category.carryoverFrom : undefined;
   const isBeforeStart = !!start && month < start;
@@ -119,8 +129,8 @@ export function displayedAmounts(
     : 0;
   const during = sum(entries.filter((entry) => entry.month === month));
   return {
-    initialAmount: roundCents(initialAmount - before),
-    currentAmount: roundCents(currentAmount - before - during),
-    toTransfer: sumToTransfer(entries),
+    initialAmount: roundCents(initialAmount + before),
+    currentAmount: roundCents(currentAmount + before + during),
+    ...pendingTotals(entries),
   };
 }

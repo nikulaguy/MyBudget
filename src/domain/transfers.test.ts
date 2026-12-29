@@ -6,7 +6,7 @@ import { displayedAmounts, transferList } from './transfers';
 import type { AppState, Expense } from './types';
 
 const at = (time: string, id = 'x') => `exp-${Date.parse(time)}-${id}`;
-const key = (id: string) => at('2026-12-25T10:00:00Z', id);
+const key = (id: string) => at('2026-12-30T10:00:00Z', id);
 /** Dépense saisie après le début du suivi. */
 const expense = ({ id = 'x', ...over }: Partial<Expense> = {}) =>
   anyExpense({ ...over, id: key(id) });
@@ -52,8 +52,14 @@ it('déduit les dépenses du livret et les reporte au mois suivant', () => {
     initialAmount: 200,
     currentAmount: 140,
     toTransfer: 60,
+    toDeposit: 0,
   });
-  expect(amounts(data)).toEqual({ initialAmount: 340, currentAmount: 325, toTransfer: 75 });
+  expect(amounts(data)).toEqual({
+    initialAmount: 340,
+    currentAmount: 325,
+    toTransfer: 75,
+    toDeposit: 0,
+  });
 });
 
 it('ne déduit que les dépenses des mois reportés selon le début du report', () => {
@@ -64,15 +70,19 @@ it('ne déduit que les dépenses des mois reportés selon le début du report', 
   expect(amounts(data)).toMatchObject({ initialAmount: 340, currentAmount: 325 });
 });
 
-it('ignore ajouts, ajustements, dépenses supprimées et autres catégories', () => {
+it('ignore ajustements, dépenses supprimées et autres catégories', () => {
   const data = state([
-    expense({ id: '1', isAddition: true }),
+    expense({ id: '1', isAddition: true, description: 'RAZ' }),
     expense({ id: '2', description: 'RAZ' }),
     expense({ id: '3', description: 'Solde de départ' }),
     expense({ id: '4', deletedAt: 1 }),
   ]);
   data.monthlyBudgets.push(monthly('2027-01', 100, [expense({ id: '5' })], 'b3'));
-  expect(transferList(data, savings, '2027-02')).toEqual({ entries: [], total: 0 });
+  expect(transferList(data, savings, '2027-02')).toEqual({
+    entries: [],
+    toTransfer: 0,
+    toDeposit: 0,
+  });
 });
 
 it('ne suit que les dépenses saisies depuis le début du suivi, quelle que soit leur date', () => {
@@ -83,6 +93,7 @@ it('ne suit que les dépenses saisies depuis le début du suivi, quelle que soit
     initialAmount: 200,
     currentAmount: 193,
     toTransfer: 7,
+    toDeposit: 0,
   });
 });
 
@@ -126,5 +137,55 @@ it('fusionne un virement avec une dépense ajoutée ailleurs', () => {
     payload: expense({ id: 'z', amount: 5, budgetMonth: '2027-01' }),
   });
   const merged = { ...base, ...mergeData(base, local, server) };
-  expect(amounts(merged)).toEqual({ initialAmount: 335, currentAmount: 335, toTransfer: 5 });
+  expect(amounts(merged)).toEqual({
+    initialAmount: 335,
+    currentAmount: 335,
+    toTransfer: 5,
+    toDeposit: 0,
+  });
+});
+
+it('ajoute au livret l’argent ajouté à ses budgets et le reporte au mois suivant', () => {
+  const data = state(
+    [expense({ id: 'x', amount: 60 }), expense({ id: 'y', amount: 25, isAddition: true })],
+    [expense({ id: 'z', amount: 15, isAddition: true })],
+  );
+  expect(amounts(data, '2027-01')).toEqual({
+    initialAmount: 200,
+    currentAmount: 165,
+    toTransfer: 60,
+    toDeposit: 25,
+  });
+  expect(amounts(data)).toEqual({
+    initialAmount: 365,
+    currentAmount: 380,
+    toTransfer: 60,
+    toDeposit: 40,
+  });
+  expect(transferList(data, savings, '2027-02').entries).toHaveLength(3);
+
+  const done = transfer(data, 'y', '2027-01');
+  expect(amounts(done)).toEqual({ ...amounts(data), toDeposit: 15 });
+});
+
+it('ne suit que les ajouts saisis depuis le début de leur suivi', () => {
+  const addition = (time: string, amount: number) =>
+    anyExpense({ id: at(time), amount, isAddition: true });
+  const data = state([addition('2026-12-29T09:00:00Z', 50), addition('2026-12-29T09:13:00Z', 7)]);
+  expect(amounts(data, '2027-01')).toMatchObject({ currentAmount: 207, toDeposit: 7 });
+});
+
+it('oublie le virement d’une dépense changée en ajout', () => {
+  const data = transfer(state([expense({ id: 'x', amount: 60 })]), 'x', '2027-01');
+  const changed = { ...data.monthlyBudgets[1].expenses[0], isAddition: true };
+  const updated = reducer(data, {
+    type: 'UPDATE_EXPENSE',
+    payload: { expense: changed, budgetReferenceId: 'b1', month: '2027-01' },
+  });
+  const moved = reducer(data, {
+    type: 'MOVE_EXPENSE',
+    payload: { expense: changed, fromBudgetId: 'b1', toBudgetId: 'b2', month: '2027-01' },
+  });
+  for (const next of [updated, moved])
+    expect(amounts(next)).toMatchObject({ toTransfer: 0, toDeposit: 60 });
 });

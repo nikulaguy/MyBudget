@@ -90,7 +90,7 @@ export function ExpenseListPage() {
           </Button>
         </div>
 
-        {isSavings && <TransferTotal total={transfers.total} count={transfers.pendingCount} />}
+        {isSavings && <TransferTotal transfers={transfers} />}
 
         <SearchField value={query} onChange={setQuery} />
         <ResultCount query={query} count={expenses.length + transferEntries.length} />
@@ -98,15 +98,15 @@ export function ExpenseListPage() {
         {isSavings && (
           <section aria-labelledby="transfers-title" className="space-y-3">
             <h2 id="transfers-title" className="text-lg sm:text-xl font-medium">
-              Dépenses payées par ce livret
+              Dépenses et ajouts liés à ce livret
             </h2>
             {transferEntries.length === 0 ? (
               <Card>
                 <CardContent className="py-12 text-center">
                   <p className="text-muted-foreground">
                     {query
-                      ? 'Aucune dépense ne correspond à votre recherche.'
-                      : 'Aucune dépense à virer ce mois-ci.'}
+                      ? 'Aucun mouvement ne correspond à votre recherche.'
+                      : 'Aucun virement à faire ce mois-ci.'}
                   </p>
                 </CardContent>
               </Card>
