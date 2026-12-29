@@ -67,6 +67,34 @@ for (const width of [375, 1280]) {
     await page.getByRole('button', { name: 'Retour' }).click();
     await expect(card).toContainText(`${(before - 19.3).toFixed(2)}€`);
     await expect(card).toContainText('À virer :7.00€');
+
+    // Un ajout augmente le livret et demande un virement dans l'autre sens.
+    await addExpense(page, 'Santé', '30', 'Remboursement mutuelle', true);
+    await expect(card).toContainText(`${(before + 10.7).toFixed(2)}€`);
+    await expect(card).toContainText('À virer :7.00€');
+    await expect(card).toContainText('À virer vers le livret :30.00€');
+    await expectAccessible(page);
+    await expectNoOverflow(page);
+    await page.screenshot({
+      path: `test-results/screens/${width}-Livret ajout accueil.png`,
+      fullPage: true,
+    });
+    await page.getByRole('button', { name: 'Voir les dépenses de Frais mensuels' }).click();
+    await expect(page.getByText('1 ajout en attente de virement')).toBeVisible();
+    await expectAccessible(page);
+    await expectNoOverflow(page);
+    await page.screenshot({
+      path: `test-results/screens/${width}-Livret ajout.png`,
+      fullPage: true,
+    });
+    const deposit = page.getByRole('checkbox', {
+      name: 'Virement vers le livret fait pour Remboursement mutuelle',
+    });
+    await deposit.click();
+    await expect(deposit).toBeChecked();
+    await expect(page.getByText('À virer vers le livret')).toBeHidden();
+    await page.getByRole('button', { name: 'Retour' }).click();
+    await expect(card).not.toContainText('À virer vers le livret');
     if (width < 1000) return;
 
     // Le mois suivant rappelle le virement oublié.

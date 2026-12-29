@@ -131,6 +131,13 @@ function putExpense(expenses: Expense[], expense: Expense): Expense[] {
   return expenses.map((item, position) => (position === index ? touch(expense, item) : item));
 }
 
+/** Un virement ne vaut que pour son sens : une dépense changée en ajout est à virer à nouveau. */
+function keepTransfer(expense: Expense, previous?: Expense): Expense {
+  if (!previous || !!previous.isAddition === !!expense.isAddition) return expense;
+  const { transferredAmount: _, ...rest } = expense;
+  return rest;
+}
+
 function deleteExpenses(expenses: Expense[], ids: string[]): Expense[] {
   const indexes = new Set(ids.map((id) => findExpenseIndex(expenses, id)));
   indexes.delete(-1);
@@ -337,9 +344,10 @@ export function reducer(state: AppState, action: Action): AppState {
 
     case 'UPDATE_EXPENSE': {
       const { expense, budgetReferenceId, month } = action.payload;
-      return changeExpenses(state, budgetReferenceId, month, (expenses) =>
-        findExpenseIndex(expenses, expense.id) === -1 ? expenses : putExpense(expenses, expense),
-      );
+      return changeExpenses(state, budgetReferenceId, month, (expenses) => {
+        const previous = expenses[findExpenseIndex(expenses, expense.id)];
+        return previous ? putExpense(expenses, keepTransfer(expense, previous)) : expenses;
+      });
     }
 
     case 'MOVE_EXPENSE': {
@@ -354,10 +362,12 @@ export function reducer(state: AppState, action: Action): AppState {
           state.budgetCategories,
           state.budgetReferences.find((item) => item.id === id),
         );
-      const { transferredAmount, ...rest } = expense;
+      const source = findMonthlyBudget(state.monthlyBudgets, fromBudgetId, month)!.expenses;
+      const kept = keepTransfer(expense, source[findExpenseIndex(source, expense.id)]);
+      const { transferredAmount, ...rest } = kept;
       const moved =
         transferredAmount !== undefined && typeOf(fromBudgetId) === typeOf(toBudgetId)
-          ? expense
+          ? kept
           : rest;
       return changeExpenses(
         removed,

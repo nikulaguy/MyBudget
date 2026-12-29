@@ -12,17 +12,21 @@ import { plural } from './SearchField';
 
 const keyOf = ({ budgetId, month, expense }: ExpenseEntry) => `${budgetId}-${month}-${expense.id}`;
 
-/** Dépenses payées par un livret, avec l'état de leur virement vers le compte commun. */
+/** Dépenses et ajouts liés à un livret, avec l'état de leur virement. */
 export function useSavingsTransfers(savings?: BudgetReference) {
   const { state } = useApp();
   // Une dépense d'un mois précédent reste affichée après avoir été cochée, pour pouvoir annuler.
   const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set());
-  const { entries, total } = savings
+  const { entries, toTransfer, toDeposit } = savings
     ? transferList(state, savings, state.currentMonth)
-    : { entries: [], total: 0 };
+    : { entries: [], toTransfer: 0, toDeposit: 0 };
+  const pending = entries.filter(({ expense }) => amountToTransfer(expense) > 0);
+  const additionCount = pending.filter(({ expense }) => expense.isAddition).length;
   return {
-    total,
-    pendingCount: entries.filter(({ expense }) => amountToTransfer(expense) > 0).length,
+    toTransfer,
+    toDeposit,
+    expenseCount: pending.length - additionCount,
+    additionCount,
     entries: entries.filter(
       (entry) =>
         entry.month === state.currentMonth ||
@@ -33,19 +37,42 @@ export function useSavingsTransfers(savings?: BudgetReference) {
   };
 }
 
-export function TransferTotal({ total, count }: { total: number; count: number }) {
+function TotalCard({ label, amount, status }: { label: string; amount: number; status: string }) {
   return (
     <Card>
-      <CardContent className="p-4 [&:last-child]:pb-4" role="status">
-        <p className="text-sm text-muted-foreground mb-1">À virer vers le compte commun</p>
-        <p className="text-xl sm:text-2xl">{formatAmount(total)}</p>
-        <p className="text-sm text-muted-foreground mt-1">
-          {count === 0
-            ? 'Tous les virements sont faits.'
-            : `${count} dépense${plural(count)} en attente de virement`}
-        </p>
+      <CardContent className="p-4 [&:last-child]:pb-4">
+        <p className="text-sm text-muted-foreground mb-1">{label}</p>
+        <p className="text-xl sm:text-2xl">{formatAmount(amount)}</p>
+        <p className="text-sm text-muted-foreground mt-1">{status}</p>
       </CardContent>
     </Card>
+  );
+}
+
+export function TransferTotal({
+  transfers: { toTransfer, toDeposit, expenseCount, additionCount },
+}: {
+  transfers: ReturnType<typeof useSavingsTransfers>;
+}) {
+  return (
+    <div role="status" className={`grid gap-3 ${additionCount > 0 ? 'sm:grid-cols-2' : ''}`}>
+      <TotalCard
+        label="À virer vers le compte commun"
+        amount={toTransfer}
+        status={
+          expenseCount + additionCount === 0
+            ? 'Tous les virements sont faits.'
+            : `${expenseCount} dépense${plural(expenseCount)} en attente de virement`
+        }
+      />
+      {additionCount > 0 && (
+        <TotalCard
+          label="À virer vers le livret"
+          amount={toDeposit}
+          status={`${additionCount} ajout${plural(additionCount)} en attente de virement`}
+        />
+      )}
+    </div>
   );
 }
 
@@ -88,7 +115,7 @@ export function TransferList({
                       }}
                     />
                     <span>
-                      Virement fait
+                      {expense.isAddition ? 'Virement vers le livret fait' : 'Virement fait'}
                       <span className="sr-only"> pour {expense.description}</span>
                     </span>
                   </label>

@@ -40,11 +40,18 @@ export async function goTo(page: Page, name: string) {
     .click();
 }
 
-export async function addExpense(page: Page, budget: string, amount: string, text: string) {
+export async function addExpense(
+  page: Page,
+  budget: string,
+  amount: string,
+  text: string,
+  isAddition = false,
+) {
   await page.getByRole('button', { name: `Ajouter une dépense à ${budget}` }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Montant (€) *').fill(amount);
   await dialog.getByLabel('Description *').fill(text);
+  if (isAddition) await dialog.getByRole('switch', { name: "Ajouter de l'argent" }).click();
   await dialog.getByRole('button', { name: 'Ajouter la dépense' }).click();
   await expect(dialog).toBeHidden();
 }

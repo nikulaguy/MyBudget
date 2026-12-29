@@ -202,8 +202,9 @@ export function UserGuidePage({ onBack }: { onBack: () => void }) {
                   Un livret met de côté l'argent d'autres budgets. Pour en déclarer un, activez{' '}
                   <strong>Ce budget est un livret</strong> en ajoutant ou en modifiant un budget.
                   Une dépense d'un budget mensuel ou annuel est aussi déduite du livret qui le
-                  finance. Ouvrez la liste du livret pour cocher <strong>Virement fait</strong> et
-                  voir le total à virer vers le compte commun.
+                  finance, et un ajout d'argent y est ajouté. Ouvrez la liste du livret pour cocher
+                  les virements faits et voir les totaux à virer, vers le compte commun pour les
+                  dépenses, vers le livret pour les ajouts.
                 </p>
               </div>
               <div>
