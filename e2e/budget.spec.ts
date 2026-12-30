@@ -1,4 +1,13 @@
-import { addExpense, budgetCard, expect, expectAccessible, goTo, signin, test } from './helpers';
+import {
+  addExpense,
+  budgetCard,
+  expect,
+  expectAccessible,
+  expectNoOverflow,
+  goTo,
+  signin,
+  test,
+} from './helpers';
 import { NEXT_MONTH } from './server';
 
 test('ajoute, modifie, déplace et supprime une dépense', async ({ page, server }) => {
@@ -70,6 +79,29 @@ test('prévient avant un doublon', async ({ page }) => {
   await page.getByRole('button', { name: "Confirmer l'ajout" }).click();
   await expect(budgetCard(page, 'Santé')).toContainText('-30.00€');
 });
+
+for (const width of [1280, 390]) {
+  test(`prévient d'un doublon saisi dans un autre mois (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await signin(page);
+    await page.getByRole('button', { name: 'Mois suivant' }).click();
+    // Rangée dans le mois suivant, mais datée d'aujourd'hui.
+    await addExpense(page, 'Santé', '7', 'Pharmacie');
+    for (const month of ['Mois suivant', 'Mois précédent']) {
+      await page.getByRole('button', { name: month }).click();
+      await page.getByRole('button', { name: 'Ajouter une dépense à Santé' }).click();
+      await page.getByLabel('Montant (€) *').fill('7');
+      await page.getByLabel('Description *').fill('Médicaments');
+      await page.getByRole('button', { name: 'Ajouter la dépense' }).click();
+      const warning = page.getByRole('dialog', { name: 'Dépense similaire détectée' });
+      await expect(warning).toContainText('Pharmacie');
+      await expectAccessible(page);
+      await expectNoOverflow(page);
+      await warning.getByRole('button', { name: 'Annuler' }).click();
+      await page.getByRole('button', { name: 'Annuler' }).click();
+    }
+  });
+}
 
 test('crée une dépense groupée puis encaisse un remboursement', async ({ page }) => {
   await signin(page);

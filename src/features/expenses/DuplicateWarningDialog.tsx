@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { formatAmount } from '@/domain/budget';
+import { enteredAmount, formatAmount } from '@/domain/budget';
 import { formatDateNumeric } from '@/domain/dates';
 import type { BudgetReference, Expense } from '@/domain/types';
 import { plural } from './SearchField';
@@ -39,8 +39,8 @@ export function DuplicateWarningDialog({
             Dépense similaire détectée
           </DialogTitle>
           <DialogDescription>
-            Une ou plusieurs dépenses du mois en cours ont le même montant ({formatAmount(amount)}
-            ).
+            Une ou plusieurs dépenses du mois en cours ou du mois précédent ont le même montant (
+            {formatAmount(amount)}).
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -78,7 +78,7 @@ export function DuplicateWarningDialog({
                     <div className="ml-2 text-right flex-shrink-0">
                       <p className={expense.isAddition ? 'text-green-800' : ''}>
                         {expense.isAddition ? '+' : ''}
-                        {formatAmount(expense.amount)}
+                        {formatAmount(enteredAmount(expense))}
                       </p>
                     </div>
                   </div>

@@ -189,8 +189,8 @@ export function UserGuidePage({ onBack }: { onBack: () => void }) {
                 </div>
                 <p className="text-sm text-muted-foreground ml-6">
                   MyBudget détecte automatiquement les dépenses similaires (même montant dans le
-                  mois de la dépense) et vous avertit avant d'ajouter une potentielle dépense en
-                  double.
+                  mois en cours ou le mois précédent) et vous avertit avant d'ajouter une
+                  potentielle dépense en double.
                 </p>
               </div>
               <div>
