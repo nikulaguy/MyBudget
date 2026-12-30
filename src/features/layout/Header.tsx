@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BarChart3,
   BookOpen,
@@ -17,6 +17,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
+import { RemoveScroll } from 'react-remove-scroll';
 import { useApp } from '@/app/AppContext';
 import type { Page } from '@/app/navigation';
 import { Button } from '@/components/ui/button';
@@ -75,6 +76,14 @@ export function Header({
   const { state, dispatch, signout } = useApp();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  // Le menu mobile disparaît sur grand écran : il ne doit pas y laisser le défilement bloqué.
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 48rem)');
+    const close = () => desktop.matches && setIsMenuOpen(false);
+    desktop.addEventListener('change', close);
+    return () => desktop.removeEventListener('change', close);
+  }, []);
 
   const navigateFromMenu = (page: Page) => {
     onNavigate(page);
@@ -186,7 +195,14 @@ export function Header({
       )}
 
       {isMenuOpen && (
-        <div className="md:hidden border-t bg-background">
+        <RemoveScroll
+          allowPinchZoom
+          className={`md:hidden border-t bg-background overflow-y-auto overscroll-contain ${
+            PAGES_WITH_MONTH.includes(currentPage)
+              ? 'max-h-[calc(100dvh-6.75rem)] sm:max-h-[calc(100dvh-7.25rem)]'
+              : 'max-h-[calc(100dvh-3.625rem)] sm:max-h-[calc(100dvh-4.125rem)]'
+          }`}
+        >
           <nav className="container px-3 py-3 space-y-2" aria-label="Navigation mobile">
             {NAV_ITEMS.map((item) => (
               <NavButton
@@ -210,7 +226,7 @@ export function Header({
               Déconnexion
             </Button>
           </nav>
-        </div>
+        </RemoveScroll>
       )}
 
       <SearchExpensesModal open={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
