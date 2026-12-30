@@ -4,6 +4,7 @@ import { ofMonth, shiftMonth, todayInput } from './dates';
 import { appState, expense, monthly, reference } from './fixtures';
 import { groupedTotals, splitEvenly } from './grouped';
 import { expensesOfMonth, filterEntries } from './search';
+import type { MonthlyBudget } from './types';
 
 describe('dates', () => {
   it('décale les mois en changeant d’année', () => {
@@ -33,12 +34,34 @@ it('déduit seulement les remboursements payés', () => {
   ).toEqual({ amount: 60, remainingAmount: 60, groupedStatus: 'en_cours' });
 });
 
-it('signale les dépenses actives de même montant dans le mois', () => {
-  const budgets = [
-    monthly('2026-01', 100, [expense(), expense({ id: 'e2', deletedAt: 1 })]),
-    monthly('2026-02', 100, [expense({ id: 'e3' })]),
-  ];
-  expect(findDuplicates(budgets, 10, '2026-01').map((item) => item.id)).toEqual(['e1']);
+describe('doublons', () => {
+  const find = (budgets: MonthlyBudget[], ...months: string[]) =>
+    findDuplicates(budgets, 10, months).map((item) => item.id);
+
+  it('compare au mois en cours et au précédent, sans les dépenses supprimées', () => {
+    const budgets = [
+      monthly('2025-11', 100, [expense({ id: 'ancienne', date: '2025-11-30' })]),
+      monthly('2025-12', 100, [expense({ id: 'precedent', date: '2025-12-31' })]),
+      monthly('2026-01', 100, [
+        expense({ id: 'en-cours' }),
+        expense({ id: 'supprimee', deletedAt: 1 }),
+        expense({ id: 'autre-montant', amount: 11 }),
+      ]),
+    ];
+    expect(find(budgets, '2026-01')).toEqual(['en-cours', 'precedent']);
+  });
+  it('trouve une dépense datée d’un autre mois que son budget', () => {
+    const budgets = [monthly('2026-03', 100, [expense()])];
+    expect(find(budgets, '2026-01')).toEqual(['e1']);
+    expect(find(budgets, '2026-03')).toEqual(['e1']);
+    expect(find(budgets, '2026-06')).toEqual([]);
+  });
+  it('compare le montant saisi d’une dépense en partie remboursée', () => {
+    const budgets = [
+      monthly('2026-01', 100, [expense({ amount: 4, isGrouped: true, originalAmount: 10 })]),
+    ];
+    expect(find(budgets, '2026-01')).toEqual(['e1']);
+  });
 });
 
 it('trie les budgets par usage, puis par nom', () => {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '@/app/AppContext';
-import { createId, findDuplicates } from '@/domain/budget';
+import { createId, enteredAmount, findDuplicates } from '@/domain/budget';
 import { monthOf } from '@/domain/dates';
 import type { Expense } from '@/domain/types';
 import { DuplicateWarningDialog } from './DuplicateWarningDialog';
@@ -11,7 +11,7 @@ export type ExpenseDraft = Pick<Expense, 'budgetReferenceId' | 'description' | '
     day: string;
   };
 
-/** Ajoute une dépense, après confirmation si le mois en contient déjà une du même montant. */
+/** Ajoute une dépense, après confirmation si une dépense récente a le même montant. */
 export function useAddExpense(onAdded: () => void) {
   const { state, dispatch } = useApp();
   const [pending, setPending] = useState<Expense | null>(null);
@@ -35,7 +35,10 @@ export function useAddExpense(onAdded: () => void) {
       isAddition: draft.isAddition ?? false,
       budgetMonth: state.currentMonth,
     };
-    const found = findDuplicates(state.monthlyBudgets, expense.amount, monthOf(day));
+    const found = findDuplicates(state.monthlyBudgets, enteredAmount(expense), [
+      monthOf(day),
+      state.currentMonth,
+    ]);
     if (found.length === 0) {
       add(expense);
       return;
@@ -52,11 +55,10 @@ export function useAddExpense(onAdded: () => void) {
       onConfirm={() => {
         setIsWarningOpen(false);
         if (pending) add(pending);
-        setPending(null);
       }}
       duplicates={duplicates}
       budgetReferences={state.budgetReferences}
-      amount={duplicates[0]?.amount ?? 0}
+      amount={pending ? enteredAmount(pending) : 0}
     />
   );
 

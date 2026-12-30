@@ -1,4 +1,4 @@
-import { shiftMonth, thisMonth } from './dates';
+import { monthOf, shiftMonth, thisMonth } from './dates';
 import type {
   BudgetCategory,
   BudgetData,
@@ -193,16 +193,29 @@ export function propagateDelta(
   );
 }
 
-/** Dépenses de même montant dans le mois de la date saisie. */
+/** Montant saisi, avant déduction des remboursements. */
+export const enteredAmount = (expense: Expense) =>
+  (expense.isGrouped && expense.originalAmount) || expense.amount;
+
+/**
+ * Dépenses de même montant dans les mois donnés et ceux qui les précèdent, les plus récentes d'abord.
+ * Une dépense compte pour le mois de son budget et pour celui de sa date, qui peuvent différer.
+ */
 export function findDuplicates(
   monthlyBudgets: MonthlyBudget[],
   amount: number,
-  month: string,
+  months: string[],
 ): Expense[] {
+  const compared = new Set(months.flatMap((month) => [month, shiftMonth(month, -1)]));
   return monthlyBudgets
-    .filter((budget) => budget.month === month)
-    .flatMap((budget) => activeOnly(budget.expenses))
-    .filter((expense) => expense.amount === amount);
+    .flatMap((budget) =>
+      activeOnly(budget.expenses).filter(
+        (expense) =>
+          enteredAmount(expense) === amount &&
+          (compared.has(budget.month) || compared.has(monthOf(expense.date))),
+      ),
+    )
+    .sort((a, b) => b.date.localeCompare(a.date));
 }
 
 /** Budgets actifs, les plus utilisés d'abord, puis par nom. */
