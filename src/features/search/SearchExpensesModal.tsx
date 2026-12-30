@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Calendar, Edit2, Search, X } from 'lucide-react';
+import { RemoveScroll } from 'react-remove-scroll';
 import { useApp } from '@/app/AppContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ import { expensesOfMonth, filterEntries, type ExpenseEntry } from '@/domain/sear
 import { EditExpenseDialog } from '@/features/expenses/EditExpenseDialog';
 import { ExpenseCard, ExpenseTotals } from '@/features/expenses/ExpenseCard';
 import { plural, ResultCount } from '@/features/expenses/SearchField';
+import { useVisualViewportFrame } from '@/features/layout/useVisualViewportFrame';
 
 function EmptyCard({ children }: { children: ReactNode }) {
   return (
@@ -36,7 +38,7 @@ function SearchContent({ onSelect }: { onSelect: (entry: ExpenseEntry) => void }
   const entries = filterEntries(state, monthEntries, query, formatDate);
 
   return (
-    <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-5 space-y-4 max-w-full overflow-y-auto bg-page-background h-[calc(100dvh-57px)] sm:h-[calc(100dvh-65px)]">
+    <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-5 space-y-4 max-w-full flex-1 min-h-0 overflow-y-auto overscroll-contain">
       <div className="relative">
         <Search
           className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground"
@@ -114,7 +116,7 @@ function SearchContent({ onSelect }: { onSelect: (entry: ExpenseEntry) => void }
       {query && <ExpenseTotals entries={entries} />}
       <ResultCount query={query} count={entries.length} />
 
-      <div className="pb-6">
+      <div className="pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
         {!query ? (
           <EmptyCard>
             {monthEntries.length === 0 ? (
@@ -174,6 +176,7 @@ function SearchContent({ onSelect }: { onSelect: (entry: ExpenseEntry) => void }
 
 export function SearchExpensesModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const [entryToEdit, setEntryToEdit] = useState<ExpenseEntry | null>(null);
 
   // Avant les effets du contenu : la fenêtre doit être ouverte quand le champ prend le focus.
@@ -182,6 +185,7 @@ export function SearchExpensesModal({ open, onClose }: { open: boolean; onClose:
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
   }, [open]);
+  useVisualViewportFrame(frameRef, open);
 
   return (
     <>
@@ -191,24 +195,36 @@ export function SearchExpensesModal({ open, onClose }: { open: boolean; onClose:
         onClose={onClose}
         className="fixed inset-0 z-50 bg-page-background"
       >
-        <div className="sticky top-0 z-10 bg-white border-b">
-          <div className="container mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between">
-            <h2 id="search-title" className="text-xl">
-              Rechercher une dépense
-            </h2>
-            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fermer la recherche">
-              <X className="h-5 w-5" />
-            </Button>
+        <RemoveScroll
+          ref={frameRef}
+          enabled={open}
+          allowPinchZoom
+          className="absolute inset-x-0 top-0 h-full flex flex-col"
+        >
+          <div className="shrink-0 bg-white border-b">
+            <div className="container mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between">
+              <h2 id="search-title" className="text-xl">
+                Rechercher une dépense
+              </h2>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onClose}
+                aria-label="Fermer la recherche"
+              >
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
           </div>
-        </div>
-        {open && (
-          <SearchContent
-            onSelect={(entry) => {
-              setEntryToEdit(entry);
-              onClose();
-            }}
-          />
-        )}
+          {open && (
+            <SearchContent
+              onSelect={(entry) => {
+                setEntryToEdit(entry);
+                onClose();
+              }}
+            />
+          )}
+        </RemoveScroll>
       </dialog>
       {/* Hors du dialogue de recherche, qui passe toujours au premier plan. */}
       <EditExpenseDialog target={entryToEdit} onClose={() => setEntryToEdit(null)} />

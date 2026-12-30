@@ -468,8 +468,8 @@ html {
     background: transparent;
   }
 
-  /* Bloquer le scroll du body quand le dialog est ouvert */
-  body:has(dialog[open]) {
-    overflow: hidden;
+  /* Un élément qui reçoit le focus ne passe pas sous l'en-tête fixe */
+  html:has([data-sticky-header]) {
+    scroll-padding-top: 11rem;
   }
 }

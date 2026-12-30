@@ -39,6 +39,11 @@ export function ExpenseListPage() {
   const transfers = useSavingsTransfers(reference);
   const transferEntries = filterEntries(state, transfers.entries, query, formatDate);
 
+  const search = (value: string) => {
+    setQuery(value);
+    window.scrollTo(0, 0);
+  };
+
   const goBack = () => {
     returnFromDetail();
     dispatch({ type: 'SET_VIEW', payload: { view: 'home' } });
@@ -63,36 +68,43 @@ export function ExpenseListPage() {
 
   return (
     <div className="min-h-screen bg-page-background pb-20">
-      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6 max-w-full">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3 flex-1 min-w-0">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={goBack}
-              className="h-10 w-10 shrink-0"
-              aria-label="Retour"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-            <div className="flex-1 min-w-0">
-              <PageTitle className="break-words">{reference?.name}</PageTitle>
-              {category && <p className="text-muted-foreground capitalize">{category.name}</p>}
+      {/* Non fixe sur un écran très bas ou très zoomé, où il masquerait la liste. */}
+      <div
+        data-sticky-header=""
+        className="[@media(min-height:20rem)]:sticky top-0 z-10 bg-background border-b"
+      >
+        <div className="container mx-auto px-3 sm:px-4 py-3 sm:py-4 space-y-3 max-w-full">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3 flex-1 min-w-0">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={goBack}
+                className="h-10 w-10 shrink-0"
+                aria-label="Retour"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+              <div className="flex-1 min-w-0">
+                <PageTitle className="break-words">{reference?.name}</PageTitle>
+                {category && <p className="text-muted-foreground capitalize">{category.name}</p>}
+              </div>
             </div>
+            <Button
+              size="icon"
+              onClick={() => setIsAddOpen(true)}
+              className="h-10 w-10 shrink-0"
+              aria-label="Ajouter une dépense"
+            >
+              <Plus className="h-5 w-5" />
+            </Button>
           </div>
-          <Button
-            size="icon"
-            onClick={() => setIsAddOpen(true)}
-            className="h-10 w-10 shrink-0"
-            aria-label="Ajouter une dépense"
-          >
-            <Plus className="h-5 w-5" />
-          </Button>
+          <SearchField value={query} onChange={search} />
         </div>
-
+      </div>
+      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6 max-w-full">
         {isSavings && <TransferTotal transfers={transfers} />}
 
-        <SearchField value={query} onChange={setQuery} />
         <ResultCount query={query} count={expenses.length + transferEntries.length} />
 
         {isSavings && (
