@@ -56,7 +56,7 @@ test('signale un mot de passe incorrect sans fermer la session', async ({ page }
   await page.getByRole('button', { name: 'Changer le mot de passe' }).click();
   const dialog = page.getByRole('alertdialog');
   await dialog.getByLabel('Mot de passe actuel').fill('mauvais');
-  await dialog.getByLabel('Nouveau mot de passe', { exact: true }).fill('nouveau1');
+  await dialog.getByLabel('Nouveau mot de passe *', { exact: true }).fill('nouveau1');
   await dialog.getByLabel('Confirmer').fill('nouveau1');
   await dialog.getByRole('button', { name: 'Changer le mot de passe' }).click();
   await expect(dialog.getByRole('alert')).toHaveText('Le mot de passe actuel est incorrect');

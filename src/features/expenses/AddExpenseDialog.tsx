@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { RequiredNote } from '@/components/ui/required-note';
 import { formatAmount, referenceAmount, sortByUsage } from '@/domain/budget';
 import { todayInput } from '@/domain/dates';
 import type { BudgetReference } from '@/domain/types';
@@ -71,6 +72,7 @@ export function AddExpenseDialog({
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4 min-w-0">
+            <RequiredNote />
             {!budgetReference && (
               <BudgetSelect
                 id="budget"

@@ -111,7 +111,7 @@ test('se reconnecte sans attendre la réponse à la déconnexion', async ({ page
   });
   await page.getByRole('button', { name: 'Déconnexion' }).click();
   await page.getByLabel('Email').fill('camille@example.com');
-  await page.getByLabel('Mot de passe', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Mot de passe *', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(page.getByRole('heading', { name: 'Bonjour Camille' })).toBeVisible();
   const answered = page.waitForResponse('**/auth/signout');
@@ -125,9 +125,9 @@ test('crée un compte vide avec les budgets d’exemple', async ({ page, server 
   await page.goto('/');
   await page.getByRole('tab', { name: 'Inscription' }).click();
   await page.getByLabel('Prénom').fill('Noa');
-  await page.getByLabel('Nom', { exact: true }).fill('Essai');
+  await page.getByLabel('Nom *', { exact: true }).fill('Essai');
   await page.getByLabel('Email').fill('noa@example.com');
-  await page.getByLabel('Mot de passe', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Mot de passe *', { exact: true }).fill(PASSWORD);
   await page.getByLabel('Confirmer le mot de passe').fill(PASSWORD);
   await page.getByRole('button', { name: 'Créer un compte' }).click();
   await page.getByRole('button', { name: "Créer des budgets d'exemple" }).click();

@@ -115,6 +115,30 @@ for (const viewport of SIZES) {
   });
 }
 
+test('lien d’accès au contenu, sans blocage par la politique de sécurité', async ({ page }) => {
+  const blocked: string[] = [];
+  page.on('console', (message) => {
+    if (message.text().includes('Content Security Policy')) blocked.push(message.text());
+  });
+  await signin(page);
+  await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveCount(1);
+  const link = page.getByRole('link', { name: 'Aller au contenu' });
+  await link.focus();
+  await expect(link).toBeInViewport({ ratio: 1 });
+  await expectAccessible(page);
+  await link.press('Enter');
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  expect(blocked).toEqual([]);
+  const escaped = await page.evaluate(() =>
+    fetch('https://example.com').then(
+      () => true,
+      () => false,
+    ),
+  );
+  expect(escaped).toBe(false);
+  expect(blocked).not.toEqual([]);
+});
+
 test('fenêtres des paramètres et des budgets', async ({ page }) => {
   await signin(page);
   const nav = page.getByRole('navigation');

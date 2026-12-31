@@ -8,7 +8,7 @@ import { createId, formatAmount, roundCents } from '@/domain/budget';
 import { groupedTotals, splitEvenly } from '@/domain/grouped';
 import type { Reimbursement } from '@/domain/types';
 
-const INPUT = 'h-9 bg-white text-[16px] md:text-[16px]';
+const INPUT = 'h-9 bg-white text-[max(1rem,16px)] md:text-[max(1rem,16px)]';
 
 function SummaryLine({
   label,
@@ -24,6 +24,36 @@ function SummaryLine({
       <span>{label}</span>
       <span className={`font-medium ${className}`}>{formatAmount(amount)}</span>
     </div>
+  );
+}
+
+/** Garde le texte saisi : « 0 » puis « 0,0 » valent zéro mais précèdent « 0,05 ». */
+function AmountDueInput({
+  id,
+  amount,
+  onChange,
+}: {
+  id: string;
+  amount: number;
+  onChange: (amount: number) => void;
+}) {
+  const [text, setText] = useState('');
+  const isCurrent = (parseFloat(text) || 0) === amount;
+  return (
+    <Input
+      id={id}
+      type="number"
+      inputMode="decimal"
+      step="0.01"
+      min="0"
+      value={isCurrent ? text : String(amount)}
+      onChange={(event) => {
+        setText(event.target.value);
+        onChange(parseFloat(event.target.value) || 0);
+      }}
+      placeholder="0.00"
+      className={INPUT}
+    />
   );
 }
 
@@ -163,18 +193,10 @@ export function ReimbursementStep({
                   >
                     Montant:
                   </Label>
-                  <Input
+                  <AmountDueInput
                     id={`due-${item.id}`}
-                    type="number"
-                    inputMode="decimal"
-                    step="0.01"
-                    min="0"
-                    value={item.amountDue || ''}
-                    onChange={(event) =>
-                      update(item.id, { amountDue: parseFloat(event.target.value) || 0 })
-                    }
-                    placeholder="0.00"
-                    className={INPUT}
+                    amount={item.amountDue}
+                    onChange={(amountDue) => update(item.id, { amountDue })}
                   />
                   <span className="text-sm text-muted-foreground">€</span>
                 </div>
@@ -219,7 +241,7 @@ export function ReimbursementStep({
             onKeyDown={addOnEnter}
             placeholder="Nom du participant (ex: Pierre, Marie...)"
             aria-label="Nom du participant"
-            className="min-h-[48px] bg-white text-[16px] md:text-[16px]"
+            className="min-h-[48px] bg-white text-[max(1rem,16px)] md:text-[max(1rem,16px)]"
           />
           <div className="flex items-center gap-2">
             <Input
@@ -232,7 +254,7 @@ export function ReimbursementStep({
               onKeyDown={addOnEnter}
               placeholder="Montant à rembourser"
               aria-label="Montant à rembourser"
-              className="min-h-[48px] flex-1 bg-white text-[16px] md:text-[16px]"
+              className="min-h-[48px] flex-1 bg-white text-[max(1rem,16px)] md:text-[max(1rem,16px)]"
             />
             <span className="text-sm text-muted-foreground">€</span>
           </div>

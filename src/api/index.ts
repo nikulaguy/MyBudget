@@ -27,6 +27,9 @@ interface AuthResult {
   session?: Tokens;
 }
 
+/** Supabase enregistre les adresses en minuscules : « Jean@ » et « jean@ » sont le même compte. */
+const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
 function openSession({ user, session: tokens }: AuthResult): User | null {
   if (!user || !tokens?.access_token) return null;
   session.save(tokens, user.id);
@@ -51,7 +54,7 @@ function translateAuthError(error: unknown): never {
 export async function signin(email: string, password: string): Promise<User> {
   const result = await request<AuthResult>('/auth/signin', {
     method: 'POST',
-    body: { email, password },
+    body: { email: normalizeEmail(email), password },
     authenticated: false,
   }).catch(translateAuthError);
   const user = openSession(result);
@@ -68,7 +71,7 @@ export async function signup(form: {
 }): Promise<User | null> {
   const result = await request<AuthResult>('/auth/signup', {
     method: 'POST',
-    body: form,
+    body: { ...form, email: normalizeEmail(form.email) },
     authenticated: false,
   }).catch(translateAuthError);
   return openSession(result);
@@ -151,7 +154,7 @@ export const getInvitations = () =>
   request<{ sent: Invitation[]; received: Invitation[] }>('/invitations');
 
 export const sendInvitation = (toEmail: string) =>
-  request('/invitations', { method: 'POST', body: { toEmail } });
+  request('/invitations', { method: 'POST', body: { toEmail: normalizeEmail(toEmail) } });
 
 export const acceptInvitation = (id: string) =>
   request(`/invitations/${id}/accept`, { method: 'POST' });

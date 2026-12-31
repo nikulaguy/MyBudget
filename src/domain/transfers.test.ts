@@ -189,3 +189,20 @@ it('oublie le virement d’une dépense changée en ajout', () => {
   for (const next of [updated, moved])
     expect(amounts(next)).toMatchObject({ toTransfer: 0, toDeposit: 60 });
 });
+
+it('garde un virement coché ailleurs pendant la modification de la dépense', () => {
+  const opened = expense({ id: 'v', amount: 10 });
+  const before = state([], [{ ...opened, transferredAmount: 10 }]);
+  const after = reducer(before, {
+    type: 'UPDATE_EXPENSE',
+    payload: {
+      expense: { ...opened, description: 'Corrigée' },
+      budgetReferenceId: 'b1',
+      month: '2027-02',
+    },
+  });
+  const saved = after.monthlyBudgets.find(
+    (item) => item.budgetReferenceId === 'b1' && item.month === '2027-02',
+  )!.expenses[0];
+  expect(saved).toMatchObject({ description: 'Corrigée', transferredAmount: 10 });
+});

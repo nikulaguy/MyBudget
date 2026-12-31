@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { RequiredNote } from '@/components/ui/required-note';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { sortByName } from '@/domain/budget';
 import { dayOf } from '@/domain/dates';
@@ -40,14 +41,20 @@ function DeleteConfirmation({
         <p className="text-sm">{question}</p>
       </div>
       <div className="flex gap-2">
-        <Button type="button" variant="outline" size="touch" onClick={onCancel} className="flex-1">
+        <Button
+          type="button"
+          variant="outline"
+          size="touch"
+          autoFocus
+          onClick={onCancel}
+          className="flex-1"
+        >
           Annuler
         </Button>
         <Button
           type="button"
           variant="destructive"
           size="touch"
-          autoFocus
           onClick={onConfirm}
           className="flex-1"
         >
@@ -127,6 +134,7 @@ function EditExpenseForm({
 
   const fields = (
     <>
+      <RequiredNote />
       <BudgetSelect
         id="budget"
         budgets={sortByName(state.budgetReferences)}
@@ -246,7 +254,13 @@ export function EditExpenseDialog({
             : 'sm:max-w-[calc(100vw-2rem)]'
         }
       >
-        {shown && <EditExpenseForm target={shown} onClose={onClose} />}
+        {shown && (
+          <EditExpenseForm
+            key={`${shown.budgetId}-${shown.month}-${shown.expense.id}`}
+            target={shown}
+            onClose={onClose}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );

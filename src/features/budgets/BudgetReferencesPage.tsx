@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { RequiredNote } from '@/components/ui/required-note';
 import {
   activeOnly,
   formatAmount,
@@ -33,6 +34,7 @@ import {
   roundCents,
 } from '@/domain/budget';
 import { shiftMonth } from '@/domain/dates';
+import { groupByCategory } from '@/domain/groups';
 import { LINKED_TYPE_LABELS } from '@/domain/labels';
 import { categoryTree } from '@/domain/reducer';
 import type { BudgetCategory, BudgetReference, BudgetType } from '@/domain/types';
@@ -57,10 +59,10 @@ const categoryColor = (type?: BudgetType) =>
   type ? TYPE_COLORS[type] : 'bg-gray-100 text-gray-800 border-gray-200';
 
 const EDIT_TEXTS: BudgetFormTexts = {
-  name: 'Nom du budget',
-  category: 'Catégorie',
-  amount: 'Montant (€)',
-  linkedType: 'Budgets financés par ce livret',
+  name: 'Nom du budget *',
+  category: 'Catégorie *',
+  amount: 'Montant (€) *',
+  linkedType: 'Budgets financés par ce livret *',
 };
 
 function BudgetReferenceCard({
@@ -200,6 +202,7 @@ function EditCategoryForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      <RequiredNote />
       <div className="space-y-2">
         <Label htmlFor="edit-category-name">Nom de la catégorie *</Label>
         <Input
@@ -290,17 +293,7 @@ export function BudgetReferencesPage() {
   const totalOf = (budgets: BudgetReference[]) =>
     roundCents(budgets.reduce((sum, budget) => sum + referenceAmount(state, budget), 0));
 
-  const groups = categories
-    .filter((category) => !category.parentId)
-    .map((category) => ({
-      category,
-      budgets: budgetsOf(category.id),
-      subCategories: categories
-        .filter((item) => item.parentId === category.id)
-        .map((item) => ({ category: item, budgets: budgetsOf(item.id) }))
-        .filter((group) => group.budgets.length > 0),
-    }))
-    .filter((group) => group.budgets.length > 0 || group.subCategories.length > 0);
+  const groups = groupByCategory(categories, budgetsOf);
   const shownIds = new Set(
     groups.flatMap((group) => [
       group.category.id,

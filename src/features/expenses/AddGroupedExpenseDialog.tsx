@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { RequiredNote } from '@/components/ui/required-note';
 import { activeOnly, formatAmount, referenceAmount, sortByUsage } from '@/domain/budget';
 import { todayInput } from '@/domain/dates';
 import { groupedTotals } from '@/domain/grouped';
@@ -91,6 +92,7 @@ export function AddGroupedExpenseDialog({
 
           {step === 'expense' ? (
             <form onSubmit={goToReimbursements} className="space-y-4 min-w-0">
+              <RequiredNote />
               <BudgetSelect
                 id="budget"
                 budgets={open ? sortByUsage(state) : []}

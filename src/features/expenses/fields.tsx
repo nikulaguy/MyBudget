@@ -15,7 +15,7 @@ import { findCategory } from '@/domain/budget';
 import type { BudgetReference } from '@/domain/types';
 
 /** Hauteur de 48 px et texte de 16 px : cible tactile confortable, pas de zoom sur iOS. */
-export const FIELD = 'min-h-[48px] text-[16px] md:text-[16px]';
+export const FIELD = 'min-h-[48px] text-[max(1rem,16px)] md:text-[max(1rem,16px)]';
 
 export function BudgetSelect({
   id,
@@ -125,7 +125,7 @@ export function DescriptionField({
         required
         rows={3}
         aria-describedby={help ? 'description-help' : undefined}
-        className="resize-none text-[16px] md:text-[16px]"
+        className="resize-none text-[max(1rem,16px)] md:text-[max(1rem,16px)]"
       />
       {help && <Help id="description-help">{help}</Help>}
     </div>

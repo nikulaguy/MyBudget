@@ -11,6 +11,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { RequiredNote } from '@/components/ui/required-note';
 import {
   Select,
   SelectContent,
@@ -66,6 +67,7 @@ export function AddCategoryDialog({
           <DialogTitle>Ajouter une catégorie</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 min-w-0">
+          <RequiredNote />
           <div className="space-y-3">
             <p id="category-level" className="text-lg leading-none font-semibold">
               Type de catégorie *

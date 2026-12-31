@@ -56,7 +56,7 @@ function SearchContent({ onSelect }: { onSelect: (entry: ExpenseEntry) => void }
           placeholder="Montant, description, budget..."
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="pl-10 min-h-[48px] text-[16px] md:text-[16px]"
+          className="pl-10 min-h-[48px] text-[max(1rem,16px)] md:text-[max(1rem,16px)]"
           aria-label="Rechercher dans les dépenses du mois sélectionné"
         />
       </div>

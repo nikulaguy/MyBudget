@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { RequiredNote } from '@/components/ui/required-note';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PasswordInput } from './PasswordInput';
 
@@ -142,8 +143,9 @@ export function AuthPage() {
 
             <TabsContent value="signin">
               <form onSubmit={handleSignin} className="space-y-4" autoComplete="on">
+                <RequiredNote />
                 <div className="space-y-2">
-                  <Label htmlFor="signin-email">Email</Label>
+                  <Label htmlFor="signin-email">Email *</Label>
                   <Input
                     {...EMAIL_PROPS}
                     id="signin-email"
@@ -154,7 +156,7 @@ export function AuthPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signin-password">Mot de passe</Label>
+                  <Label htmlFor="signin-password">Mot de passe *</Label>
                   <PasswordInput
                     id="signin-password"
                     name="password"
@@ -171,9 +173,10 @@ export function AuthPage() {
 
             <TabsContent value="signup">
               <form onSubmit={handleSignup} className="space-y-4">
+                <RequiredNote />
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="signup-firstname">Prénom</Label>
+                    <Label htmlFor="signup-firstname">Prénom *</Label>
                     <Input
                       id="signup-firstname"
                       type="text"
@@ -183,7 +186,7 @@ export function AuthPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="signup-lastname">Nom</Label>
+                    <Label htmlFor="signup-lastname">Nom *</Label>
                     <Input
                       id="signup-lastname"
                       type="text"
@@ -194,7 +197,7 @@ export function AuthPage() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-email">Email</Label>
+                  <Label htmlFor="signup-email">Email *</Label>
                   <Input {...EMAIL_PROPS} id="signup-email" {...signupField('email')} />
                   {signupForm.email.includes('+') && (
                     <Alert>
@@ -207,7 +210,7 @@ export function AuthPage() {
                   )}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-password">Mot de passe</Label>
+                  <Label htmlFor="signup-password">Mot de passe *</Label>
                   <PasswordInput
                     id="signup-password"
                     autoComplete="new-password"
@@ -215,7 +218,7 @@ export function AuthPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-confirm-password">Confirmer le mot de passe</Label>
+                  <Label htmlFor="signup-confirm-password">Confirmer le mot de passe *</Label>
                   <PasswordInput
                     id="signup-confirm-password"
                     autoComplete="new-password"

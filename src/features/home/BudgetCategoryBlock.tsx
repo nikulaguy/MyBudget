@@ -1,5 +1,6 @@
 import { CornerDownRight } from 'lucide-react';
-import type { BudgetCategory, BudgetReference } from '@/domain/types';
+import type { CategoryGroup } from '@/domain/groups';
+import type { BudgetReference } from '@/domain/types';
 import { BudgetCard } from './BudgetCard';
 
 export interface BudgetEntry {
@@ -13,15 +14,13 @@ export interface BudgetEntry {
   toDeposit?: number;
 }
 
-export interface CategoryGroup {
-  category: BudgetCategory;
-  budgets: BudgetEntry[];
-  subCategories: { category: BudgetCategory; budgets: BudgetEntry[] }[];
-}
-
 const GRID = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4';
 
-export function BudgetCategoryBlock({ category, budgets, subCategories }: CategoryGroup) {
+export function BudgetCategoryBlock({
+  category,
+  budgets,
+  subCategories,
+}: CategoryGroup<BudgetEntry>) {
   return (
     <div className="space-y-3 sm:space-y-4">
       <h2 className="text-xl sm:text-2xl capitalize px-1 font-semibold">{category.name}</h2>

@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { annualRemaining } from '@/domain/annual';
 import { activeOnly, createId } from '@/domain/budget';
 import { DEFAULT_CATEGORIES, EXAMPLE_BUDGETS } from '@/domain/defaults';
+import { groupByCategory } from '@/domain/groups';
 import { displayedAmounts } from '@/domain/transfers';
 import { BudgetCategoryBlock, type BudgetEntry } from './BudgetCategoryBlock';
 
@@ -32,17 +33,7 @@ export function HomePage() {
         annualRemaining: annualRemaining(state, reference, state.currentMonth),
       }));
 
-  const groups = categories
-    .filter((category) => !category.parentId)
-    .map((category) => ({
-      category,
-      budgets: budgetsOf(category.id),
-      subCategories: categories
-        .filter((item) => item.parentId === category.id)
-        .map((item) => ({ category: item, budgets: budgetsOf(item.id) }))
-        .filter((group) => group.budgets.length > 0),
-    }))
-    .filter((group) => group.budgets.length > 0 || group.subCategories.length > 0);
+  const groups = groupByCategory(categories, budgetsOf);
 
   const addExampleBudgets = () => {
     const existing = new Set(categories.map((category) => category.id));

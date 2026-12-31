@@ -22,7 +22,7 @@ export function SearchField({
         placeholder="Rechercher une dépense..."
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="pl-10 min-h-[48px] text-[16px] md:text-[16px]"
+        className="pl-10 min-h-[48px] text-[max(1rem,16px)] md:text-[max(1rem,16px)]"
         aria-label="Rechercher dans les dépenses"
       />
     </div>
