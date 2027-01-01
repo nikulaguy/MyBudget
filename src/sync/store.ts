@@ -112,7 +112,11 @@ export class BudgetStore {
     const changed = isDirty(previous, next);
     if (changed && !previous.isLoaded) return;
     if (next.currentMonth !== previous.currentMonth) {
-      localStorage.setItem(CURRENT_MONTH_KEY, next.currentMonth);
+      try {
+        localStorage.setItem(CURRENT_MONTH_KEY, next.currentMonth);
+      } catch {
+        // Stockage plein ou bloqué : le mois n'est pas mémorisé, la navigation continue.
+      }
     }
     this.update(next);
     if (changed) {

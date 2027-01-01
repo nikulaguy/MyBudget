@@ -5,6 +5,8 @@ const BASE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/make-server-
 const ANON_KEY: string = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 const REFRESH_MARGIN = 10 * 60 * 1000;
+/** Sans limite, une requête figée par une coupure bloquerait la synchronisation jusqu'au rechargement. */
+const TIMEOUT = 30_000;
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -18,23 +20,26 @@ interface Result {
   body: Record<string, unknown>;
 }
 
+const networkError = () =>
+  new ApiError('network', 'Erreur de connexion au serveur. Vérifiez votre connexion internet.');
+
 async function send(path: string, token: string, options: RequestOptions): Promise<Result> {
+  const signal = AbortSignal.timeout(TIMEOUT);
   let response: Response;
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       method: options.method ?? 'GET',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      signal,
     });
   } catch {
-    throw new ApiError(
-      'network',
-      'Erreur de connexion au serveur. Vérifiez votre connexion internet.',
-    );
+    throw networkError();
   }
   try {
     return { status: response.status, body: await response.json() };
   } catch {
+    if (signal.aborted) throw networkError();
     throw new ApiError('server', 'Réponse serveur invalide (JSON malformé)');
   }
 }
@@ -58,7 +63,7 @@ async function renewSession(): Promise<void> {
       session.save(tokens, userId);
       return;
     }
-    if (status >= 500) throw new ApiError('server', 'Failed to refresh token');
+    if (status === 429 || status >= 500) throw new ApiError('server', 'Failed to refresh token');
   }
   throw sessionExpired();
 }

@@ -46,8 +46,10 @@ export function filterEntries(
   query: string,
   formatDate: (date: string) => string,
 ): ExpenseEntry[] {
+  if (!query.trim()) return entries;
+  const references = new Map(data.budgetReferences.map((item) => [item.id, item]));
   return entries.filter(({ expense, budgetId }) => {
-    const reference = data.budgetReferences.find((item) => item.id === budgetId);
+    const reference = references.get(budgetId);
     const category = findCategory(data.budgetCategories, reference);
     return matchesExpense(expense, query, [
       reference?.name ?? '',

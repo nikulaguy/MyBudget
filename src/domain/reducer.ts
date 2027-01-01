@@ -131,11 +131,17 @@ function putExpense(expenses: Expense[], expense: Expense): Expense[] {
   return expenses.map((item, position) => (position === index ? touch(expense, item) : item));
 }
 
-/** Un virement ne vaut que pour son sens : une dépense changée en ajout est à virer à nouveau. */
+/**
+ * Garde l'état du virement enregistré, qui a pu changer depuis l'ouverture du formulaire. Il ne vaut
+ * que pour son sens : une dépense changée en ajout est à virer à nouveau.
+ */
 function keepTransfer(expense: Expense, previous?: Expense): Expense {
-  if (!previous || !!previous.isAddition === !!expense.isAddition) return expense;
+  if (!previous) return expense;
   const { transferredAmount: _, ...rest } = expense;
-  return rest;
+  const isSameWay = !!previous.isAddition === !!expense.isAddition;
+  return isSameWay && previous.transferredAmount !== undefined
+    ? { ...rest, transferredAmount: previous.transferredAmount }
+    : rest;
 }
 
 function deleteExpenses(expenses: Expense[], ids: string[]): Expense[] {

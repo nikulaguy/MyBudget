@@ -2,6 +2,7 @@ import { Lock } from 'lucide-react';
 import { useApp } from '@/app/AppContext';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { RequiredNote } from '@/components/ui/required-note';
 import {
   Select,
   SelectContent,
@@ -62,6 +63,7 @@ export function BudgetReferenceFields({
 
   return (
     <>
+      <RequiredNote />
       <div className="space-y-2">
         <Label htmlFor="budget-name">{texts.name}</Label>
         <Input

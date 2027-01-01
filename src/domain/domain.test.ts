@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findDuplicates, sortByUsage } from './budget';
-import { ofMonth, shiftMonth, todayInput } from './dates';
+import { dayOf, formatDate, formatDateNumeric, ofMonth, shiftMonth, todayInput } from './dates';
 import { appState, expense, monthly, reference } from './fixtures';
 import { groupedTotals, splitEvenly } from './grouped';
 import { expensesOfMonth, filterEntries } from './search';
@@ -13,6 +13,22 @@ describe('dates', () => {
   });
   it('donne la date locale', () => {
     expect(todayInput(new Date(2026, 0, 5, 0, 30))).toBe('2026-01-05');
+  });
+  it('garde le jour saisi dans tous les fuseaux', () => {
+    const zone = process.env.TZ;
+    try {
+      for (const name of ['America/New_York', 'Europe/Paris', 'Pacific/Auckland']) {
+        process.env.TZ = name;
+        expect(formatDate('2026-12-10T00:00:00.000Z')).toBe('10 déc. 2026');
+        expect(formatDateNumeric('2026-12-10')).toBe('10/12/2026');
+      }
+      // Une date avec heure reste un instant, lu dans le fuseau local.
+      process.env.TZ = 'Europe/Paris';
+      expect(dayOf('2026-12-09T23:30:00.000Z')).toBe('2026-12-10');
+    } finally {
+      if (zone === undefined) delete process.env.TZ;
+      else process.env.TZ = zone;
+    }
   });
   it('élide devant une voyelle', () => {
     expect(ofMonth('2026-01')).toBe('de janvier 2026');

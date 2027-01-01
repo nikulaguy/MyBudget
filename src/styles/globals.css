@@ -4,7 +4,8 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --font-size: 16px;
+  /* En pourcentage : suit la taille de texte choisie dans le navigateur. */
+  --font-size: 100%;
   --background: #ffffff;
   /* Fond des écrans, sous les cartes blanches. */
   --page-background: #fafafc;
@@ -30,20 +31,7 @@
   --font-weight-medium: 500;
   --font-weight-normal: 400;
   --ring: #030213;
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: #030213;
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
 }
 
 .dark {
@@ -69,19 +57,6 @@
   --ring: oklch(0.439 0 0);
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
 }
 
 @theme inline {
@@ -107,23 +82,10 @@
   --color-input-background: var(--input-background);
   --color-switch-background: var(--switch-background);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 @layer base {
@@ -144,13 +106,13 @@
     /* Supprimer le highlight bleu sur tap (mobile) */
     -webkit-tap-highlight-color: transparent;
     /* Font size minimum pour éviter le zoom automatique sur iOS */
-    font-size: 16px;
+    font-size: max(1rem, 16px);
   }
 
   /* Optimisations pour les écrans très petits */
   @media (max-width: 375px) {
     :root {
-      --font-size: 15px;
+      --font-size: 93.75%;
     }
     .container {
       @apply px-2;
@@ -159,7 +121,7 @@
 
   @media (max-width: 350px) {
     :root {
-      --font-size: 14px;
+      --font-size: 87.5%;
     }
   }
 
@@ -178,7 +140,7 @@
   input,
   textarea,
   select {
-    font-size: 16px;
+    font-size: max(1rem, 16px);
   }
 }
 
@@ -255,50 +217,6 @@ html {
     user-select: none;
   }
 
-  /* Classe pour limiter le nombre de lignes affichées */
-  .line-clamp-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .line-clamp-3 {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  /* Forcer la troncature dans les Select pour éviter le débordement */
-  [data-radix-select-trigger] {
-    max-width: 100%;
-  }
-
-  [data-radix-select-trigger] > span,
-  [data-radix-select-trigger] [data-radix-select-value] {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  [data-radix-select-content] {
-    max-width: calc(100vw - 2rem) !important;
-  }
-
-  [data-radix-select-item] {
-    max-width: 100%;
-  }
-
-  [data-radix-select-item] > span {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    display: block;
-  }
-
   /* Styles additionnels avec data-slot pour shadcn */
   [data-slot='select-trigger'] {
     max-width: 100% !important;
@@ -336,25 +254,6 @@ html {
     max-width: 100% !important;
   }
 
-  [data-slot='select-item'] [data-radix-select-item-text] {
-    max-width: 100% !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-    display: block !important;
-  }
-
-  /* Breakpoint personnalisé pour les très petits écrans */
-  @media (min-width: 480px) {
-    .xs\:inline-block {
-      display: inline-block;
-    }
-
-    .xs\:inline {
-      display: inline;
-    }
-  }
-
   /* Optimisations pour les petits écrans */
   @media (max-width: 350px) {
     .container {
@@ -375,27 +274,6 @@ html {
     [class*='space-y-'] > * + * {
       margin-top: 0.75rem;
     }
-  }
-
-  /* Classes pour les z-index */
-  .z-header {
-    z-index: 100;
-  }
-
-  .z-dropdown {
-    z-index: 110;
-  }
-
-  .z-modal {
-    z-index: 120;
-  }
-
-  .z-floating {
-    z-index: 90;
-  }
-
-  .z-floating-menu {
-    z-index: 100;
   }
 }
 
@@ -422,14 +300,6 @@ html {
 
 /* Améliorer les animations de focus et active sur mobile */
 @layer base {
-  .active\:scale-95:active {
-    transform: scale(0.95);
-  }
-
-  .focus\:scale-95:focus {
-    transform: scale(0.95);
-  }
-
   /* Animation smooth pour les transitions de scale */
   button,
   [role='button'] {
@@ -441,15 +311,6 @@ html {
   /* Styles pour les dropdown menus sur mobile */
   [data-radix-popper-content-wrapper] {
     z-index: 110 !important;
-  }
-
-  /* Assurer que les dialogs sont au-dessus de tout */
-  [data-radix-dialog-overlay] {
-    z-index: 120 !important;
-  }
-
-  [data-radix-dialog-content] {
-    z-index: 121 !important;
   }
 
   /* Styles pour le dialog HTML natif de recherche */

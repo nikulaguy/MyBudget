@@ -78,3 +78,25 @@ it('ne rouvre pas un compte déconnecté, même si un autre onglet renouvelle se
   vi.stubGlobal('sessionStorage', memoryStorage());
   expect(session.restore()).toBeNull();
 });
+
+it('abandonne une requête sans réponse', async () => {
+  const controller = new AbortController();
+  const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(controller.signal);
+  vi.stubGlobal(
+    'fetch',
+    (_: string, init: RequestInit) =>
+      new Promise((_resolve, reject) =>
+        init.signal!.addEventListener('abort', () => reject(new Error('délai dépassé'))),
+      ),
+  );
+  const pending = request('/auth/signin', { method: 'POST', authenticated: false });
+  controller.abort();
+  await expect(pending).rejects.toMatchObject({ kind: 'network' });
+  timeout.mockRestore();
+});
+
+it('garde la session si le serveur limite les renouvellements', async () => {
+  vi.stubGlobal('fetch', () => Promise.resolve(Response.json({ error: '' }, { status: 429 })));
+  session.save(tokens('valide'), 'u1');
+  await expect(refreshSession()).rejects.toMatchObject({ kind: 'server' });
+});

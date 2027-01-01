@@ -117,6 +117,9 @@ test('crée une dépense groupée puis encaisse un remboursement', async ({ page
   await dialog.getByRole('button', { name: 'Répartir également' }).click();
   await expect(dialog.getByLabel('Montant:')).toHaveValue('15');
   await expect(dialog.getByText('Montants déséquilibrés')).toBeHidden();
+  await dialog.getByLabel('Montant:').press('ControlOrMeta+a');
+  await dialog.getByLabel('Montant:').pressSequentially('0.05');
+  await expect(dialog.getByLabel('Montant:')).toHaveValue('0.05');
   await dialog.getByLabel('Montant:').fill('31');
   await expect(dialog.getByText('Il y a 1.00€ de trop.')).toBeVisible();
   await dialog.getByLabel('Montant:').fill('15');

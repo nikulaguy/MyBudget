@@ -13,6 +13,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { RequiredNote } from '@/components/ui/required-note';
 
 const FIELDS = [
   { name: 'current', label: 'Mot de passe actuel', autoComplete: 'current-password' },
@@ -55,9 +56,10 @@ function ChangePasswordForm({ onClose }: { onClose: () => void }) {
 
   return (
     <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
+      <RequiredNote />
       {FIELDS.map(({ name, label, autoComplete }) => (
         <div key={name} className="space-y-2">
-          <Label htmlFor={`password-${name}`}>{label}</Label>
+          <Label htmlFor={`password-${name}`}>{label} *</Label>
           <Input
             id={`password-${name}`}
             type="password"

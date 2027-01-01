@@ -50,7 +50,7 @@ export function SessionExpiredModal() {
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="space-y-3">
-                <p>Votre session a expiré car vous vous êtes connecté(e) sur un autre appareil.</p>
+                <p>Votre session a expiré.</p>
                 {store.isDirty && (
                   <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-md">
                     <p className="text-yellow-800 font-medium">

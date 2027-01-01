@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { RequiredNote } from '@/components/ui/required-note';
 import { ChangePasswordDialog } from './ChangePasswordDialog';
 
 export function ProfileCard() {
@@ -45,9 +46,10 @@ export function ProfileCard() {
       </CardHeader>
       <CardContent>
         <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
+          <RequiredNote />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="profile-firstname">Prénom</Label>
+              <Label htmlFor="profile-firstname">Prénom *</Label>
               <Input
                 id="profile-firstname"
                 className="h-12"
@@ -58,7 +60,7 @@ export function ProfileCard() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="profile-lastname">Nom</Label>
+              <Label htmlFor="profile-lastname">Nom *</Label>
               <Input
                 id="profile-lastname"
                 className="h-12"

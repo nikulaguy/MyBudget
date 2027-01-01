@@ -20,7 +20,7 @@ export { expect };
 export async function signin(page: Page, email = 'camille@example.com') {
   await page.goto('/');
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Mot de passe', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Mot de passe *', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(page.getByRole('heading', { name: /^Bonjour/ })).toBeVisible();
 }

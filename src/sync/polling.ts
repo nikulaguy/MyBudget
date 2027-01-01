@@ -17,8 +17,11 @@ export function startPolling(store: BudgetStore): () => void {
     const isIdle = document.hidden || now - lastActivity > IDLE_AFTER;
     if (isRunning || now < nextRun || (isIdle && !store.isDirty)) return;
     isRunning = true;
-    await store.poll();
-    isRunning = false;
+    try {
+      await store.poll();
+    } finally {
+      isRunning = false;
+    }
     delay = store.lastRequestFailed ? Math.min(delay * 2, MAX_INTERVAL) : INTERVAL;
     nextRun = Date.now() + delay - INTERVAL;
   };

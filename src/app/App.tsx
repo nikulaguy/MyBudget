@@ -62,8 +62,23 @@ function ConnectedApp() {
 
   return (
     <div className="min-h-screen bg-page-background flex flex-col">
+      {!isFullPage && (
+        <a
+          href="#contenu"
+          onClick={(event) => {
+            event.preventDefault();
+            focusPageTitle();
+          }}
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground"
+        >
+          Aller au contenu
+        </a>
+      )}
       {!isFullPage && <Header currentPage={page} onNavigate={navigate} />}
-      <main className="flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-[calc(5rem+env(safe-area-inset-bottom))]">
+      <main
+        id="contenu"
+        className="flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-[calc(5rem+env(safe-area-inset-bottom))]"
+      >
         {!isLoaded && page !== 'guide' ? (
           <Loader className="min-h-[60vh]" />
         ) : isDetail ? (
